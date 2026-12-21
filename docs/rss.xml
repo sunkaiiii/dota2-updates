@@ -6,7 +6,15 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:06:27 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:08:52 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7038：暗黑狂欢节（Dark Carnival）大型平衡更新：新增 273 条改动日志，Boss/怪物机制与大量英雄、遗物、词缀数值调整。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7038.html#7038-15d26bba</link>
+      <guid isPermaLink="false">dota2-updates:patch:7038-15d26bba</guid>
+      <pubDate>Thu, 17 Dec 2026 23:02:52 +0000</pubDate>
+      <category>重要 / 7038</category>
+      <description>暗黑狂欢节（Dark Carnival）大型平衡更新：新增 273 条改动日志，Boss/怪物机制与大量英雄、遗物、词缀数值调整。 [玩法与平衡] Boss 与怪物机制调整：新增隐藏回合参数：m_nHiddenRoundMinAscension = 5、m_flHiddenRoundChance = 25.0；某项生成几率 m_flSpawnChance 25.0 → 100.0 Boss 获得 3500 范围真实视域光环；自动机（Automaton）Boss 每难度血量成长 10% → 5–6%；狱卒（Gaoler）伤害降低 125，重击施法距离 450 → 310（暂无国服译名） 强化清洁剂（Augment Cleanser）价格 1000 → 625（20% 折扣后 500）；波戈（Pogo）的强化清洁剂选项改为一次给 2 个（原为 1 个）；怪物生成箱改为紫色；修复秘法装甲屏障、糖霜弹治疗、钩子隐身等多项问题（暂无国服译名） [玩法与平衡] 怪物单位与纪念品词缀数值：6 个强化怪物的 HPGain 下调：3500 → 2000、1500 → 900、1250 → 750、3000 → 1800、3300 → 2000、850 → 500；一个单位攻击力 2750–3000 → 2625–2875 多项纪念品词缀上调：max_health_on_kill 0.75/1.0 → 1/1.25；blood_rite_damage 70/100 → 90/125（冷却 14/20 → 18/25）；bonus_move_speed 20/25 → 25/35（持续 3/4 → 4/5）；headshot_multiplier 4/6 → 5/8；damage_pct 35/50 → 45/65；spell_lifesteal_pct 6/12 → 20/30；damage 100/150 → 150/300；bonus_radius 75/100 → 95/125 [技能] 剧毒术士：瘴气：冷却时间 21/20/19/18 → 17/15/13/11 秒（保留天赋 sp</description>
+    </item>
   </channel>
 </rss>

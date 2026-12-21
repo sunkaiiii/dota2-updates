@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "version": "7038",
+  "updates": [
+    {
+      "update_id": "7038-15d26bba",
+      "short_sha": "15d26bba",
+      "commit_time_utc": "2026-12-17T23:02:52Z",
+      "processed_time_utc": "2026-12-21T00:28:00Z",
+      "importance": "major",
+      "headline": "暗黑狂欢节（Dark Carnival）大型平衡更新：新增 273 条改动日志，Boss/怪物机制与大量英雄、遗物、词缀数值调整。",
+      "commits": [
+        "15d26bba"
+      ],
+      "sections": [
+        {
+          "category": "gameplay",
+          "entries": [
+            {
+              "title": "Boss 与怪物机制调整",
+              "internal_name": "dark_carnival_game_mode",
+              "changes": [
+                {
+                  "field": "game/dota/pak01_dir/scripts/dark_carnival_game_mode.vdata",
+                  "text": "新增隐藏回合参数：m_nHiddenRoundMinAscension = 5、m_flHiddenRoundChance = 25.0；某项生成几率 m_flSpawnChance 25.0 → 100.0",
+                  "translated": true
+                },
+                {
+                  "field": "DarkCarnival_HeroSelect_RecentChanges_Notes_2_6..9",
+                  "text": "Boss 获得 3500 范围真实视域光环；自动机（Automaton）Boss 每难度血量成长 10% → 5–6%；狱卒（Gaoler）伤害降低 125，重击施法距离 450 → 310",
+                  "translated": false
+                },
+                {
+                  "field": "DarkCarnival_HeroSelect_RecentChanges_Notes_2_10..13",
+                  "text": "强化清洁剂（Augment Cleanser）价格 1000 → 625（20% 折扣后 500）；波戈（Pogo）的强化清洁剂选项改为一次给 2 个（原为 1 个）；怪物生成箱改为紫色；修复秘法装甲屏障、糖霜弹治疗、钩子隐身等多项问题",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "怪物单位与纪念品词缀数值",
+              "internal_name": "npc_units_custom",
+              "changes": [
+                {
+                  "field": "game/dota_addons/dark_carnival/scripts/npc/npc_units_custom.txt",
+                  "text": "6 个强化怪物的 HPGain 下调：3500 → 2000、1500 → 900、1250 → 750、3000 → 1800、3300 → 2000、850 → 500；一个单位攻击力 2750–3000 → 2625–2875",
+                  "translated": true
+                },
+                {
+                  "field": "game/dota_addons/dark_carnival/scripts/npc/npc_items_souvenir_affixes.txt",
+                  "text": "多项纪念品词缀上调：max_health_on_kill 0.75/1.0 → 1/1.25；blood_rite_damage 70/100 → 90/125（冷却 14/20 → 18/25）；bonus_move_speed 20/25 → 25/35（持续 3/4 → 4/5）；headshot_multiplier 4/6 → 5/8；damage_pct 35/50 → 45/65；spell_lifesteal_pct 6/12 → 20/30；damage 100/150 → 150/300；bonus_radius 75/100 → 95/125",
+                  "translated": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "abilities",
+          "entries": [
+            {
+              "title": "剧毒术士：瘴气",
+              "internal_name": "venomancer_venomous_gale",
+              "changes": [
+                {
+                  "field": "AbilityCooldown",
+                  "text": "冷却时间 21/20/19/18 → 17/15/13/11 秒（保留天赋 special_bonus_unique_venomancer_3 -5）",
+                  "translated": true
+                }
+              ]
+            },
+            {
+              "title": "剧毒术士：瘟疫守卫",
+              "internal_name": "venomancer_plague_ward",
+              "changes": [
+                {
+                  "field": "base damage",
+                  "text": "基础伤害 16/26/36/46 → 20/40/60/80",
+                  "translated": true
+                }
+              ]
+            },
+            {
+              "title": "水晶室女：冰封禁制",
+              "internal_name": "crystal_maiden_frostbite",
+              "changes": [
+                {
+                  "field": "damage per second",
+                  "text": "每秒伤害 100 → 100/120/140/160",
+                  "translated": true
+                }
+              ]
+            },
+            {
+              "title": "熊战士：怒意狂击",
+              "internal_name": "ursa_fury_swipes",
+              "changes": [
+                {
+                  "field": "max_swipe_stack",
+                  "text": "最大叠加层数 5/6/7/8 → 6/7/8/9（日志说明：6 → 6/7/8/9）",
+                  "translated": true
+                }
+              ]
+            },
+            {
+              "title": "巨魔战将：神杖旋风飞斧 / 凯：暴击成长",
+              "internal_name": "troll_warlord_berserkers_rage",
+              "changes": [
+                {
+                  "field": "DarkCarnival_HeroSelect_RecentChanges_Notes_2_15..16",
+                  "text": "巨魔战将：神杖旋风飞斧冷却缩减由固定 5 秒改为 50%；凯（Kez）：暴击率随等级成长，暴击率相关强化数值上调",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "自定义技能零散调整",
+              "internal_name": "npc_abilities_custom",
+              "changes": [
+                {
+                  "field": "npc_abilities_custom.txt",
+                  "text": "数值调整示例：技能伤害 100 → 100/120/140/160；某技能 AbilityCastRange 450 → 310；bonus_armor 0 → 1/2/3/4；max_swipe_stack 5/6/7/8 → 6/7/8/9",
+                  "translated": true
+                },
+                {
+                  "field": "npc_abilities_override.txt",
+                  "text": "新增 venomancer_venomous_gale 覆盖项（冷却 17 15 13 11）；台风类技能数值 16/26/36/46 → 20/40/60/80",
+                  "translated": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "items",
+          "entries": [
+            {
+              "title": "遗物：松鼠瞄具（Squirrel Scope）—— 森海飞霞",
+              "internal_name": "item_dark_carnival_relic_squirrel_scope",
+              "changes": [
+                {
+                  "field": "max_captains_per_round / manacost_reduction_pct",
+                  "text": "神射手（Sharpshooter）魔法消耗降低 50%（新增 manacost_reduction_pct = 50）；每队长基础法强 1% → 2%（强化 0.5% → 1%），上限改为每回合 5 名队长的 5 倍队长值（max_captains_per_round = 5）",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "遗物：迷你冰屋（Miniature Igloo）—— 水晶室女",
+              "internal_name": "item_dark_carnival_relic_miniature_igloo",
+              "changes": [
+                {
+                  "field": "bonus_duration / cast_range / heal_pct",
+                  "text": "冰封禁制额外时长 1 → 1.5 秒、施法距离 650 → 815；治疗系数 50% → 100%，且以敌人为目标时路径上的友军也会获得治疗",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "遗物：糖霜弹（Sugarsnaps）—— 电炎绝手",
+              "internal_name": "item_dark_carnival_relic_sugarsnaps",
+              "changes": [
+                {
+                  "field": "strength_pct",
+                  "text": "龙炎饼干冲击伤害新增力量加成 0/0/25/50%（strength_pct）；修复治疗不受法术增强影响的问题",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "遗物：狂战士套件（Berserker's Kit）—— 斧王",
+              "internal_name": "item_dark_carnival_relic_berserkers_kit",
+              "changes": [
+                {
+                  "field": "rage_effect_pct",
+                  "text": "旋风飞斧触发即时攻击并施加狂战士之怒效果：30/45% → 25/50%（伤害与缠绕效果）",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "遗物：巢状瓮（Nesting Urn）等遗物调整",
+              "internal_name": "item_dark_carnival_relic_nesting_urn",
+              "changes": [
+                {
+                  "field": "npc_items_relics.txt",
+                  "text": "巢状瓮：health_pct 110 → 85、damage_pct 110 → 85；多个遗物数值上调/重做（如狂野猛禽俯冲间隔 4 → 3 秒、俯冲力量伤害 60% → 75%；火箭装置增益时长 1 → 1.5 秒、施法距离 650 → 815；四重裂片冰锥伤害 100% → 125%、冰墙伤害/减速 50% → 65%、急速冷却弹跳半径 500 → 625；暗鹰护符每次标记冷却缩减 3 → 4 秒、隐身 3 → 4 秒；海腿洪流伤害 60% → 75%；海军上将弯刀冷却 13 → 10 秒；无底咽喉每击杀力量 0.5 → 0.7）",
+                  "translated": false
+                }
+              ]
+            },
+            {
+              "title": "消耗品：强化清洁剂（Augment Cleanser）",
+              "internal_name": "item_dark_carnival_game_mode/augment_cleanser",
+              "changes": [
+                {
+                  "field": "ItemCost",
+                  "text": "价格 1000 → 625（20% 折扣后 500）；波戈的选项改为给予 2 个",
+                  "translated": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "heroes",
+          "entries": [
+            {
+              "title": "暗黑狂欢节英雄选择与强化总览",
+              "internal_name": "DarkCarnival_HeroSelect",
+              "changes": [
+                {
+                  "field": "DarkCarnival_HeroSelect_RecentChanges_Notes_2_1..273",
+                  "text": "2026-12-17 更新日志共 273 条：涵盖 Boss/怪物修复、凤凰余烬（Phoenix Ash）太阳生命 8 → 10 格、史洛姆口哨俯冲力量伤害 60% → 75%、行刑者磨刀石（斧王）每次小兵击杀伤害 20 → 25、沃土裹布（贝格至友）邪神生成率 50% → 65%、冰霜挂坠（水晶室女）冰霜新星屏障转化 50% → 65%、量子指虎（黑暗贤者）每次拉拽智力 3 → 4、持续时间 12 → 15 秒、顺劈 30% → 40%、范围 100% → 125%；火箭装置、飞行员电台、暗鹰护符、深水等大量遗物与强化数值调整",
+                  "translated": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "localization",
+          "entries": [
+            {
+              "title": "暗黑狂欢节更新日志文本（2026-12-17）",
+              "internal_name": "DarkCarnival_HeroSelect_RecentChanges",
+              "changes": [
+                {
+                  "field": "dark_carnival_game_mode_english.txt",
+                  "text": "新增 273 条日志键 DarkCarnival_HeroSelect_RecentChanges_Notes_2_1..273（Header: December 17th, 2026）；修改 npc_dota_dark_carnival_funhouse_event_npc_scroll_dealer_cleanse_tool 描述（1 个 → 多个清洁剂）。国服 schinese 文件缺少这批新键，已按英文原文回退标注",
+                  "translated": false
+                },
+                {
+                  "field": "addon_english.txt",
+                  "text": "新增 3 条遗物 Tooltip 键（squirrel_scope_max_captains_per_round、squirrel_scope_manacost_reduction_pct、sugarsnaps_strength_pct）；更新 7 条遗物描述与 1 条玛尔斯护身甲描述（对应上文遗物改动）",
+                  "translated": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": {
+        "files": [
+          "game/dota/pak01_dir/resource/localization/dark_carnival_game_mode_english.txt",
+          "game/dota/pak01_dir/scripts/dark_carnival_game_mode.vdata",
+          "game/dota_addons/dark_carnival/resource/addon_english.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_abilities_custom.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_abilities_override.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_items_affixes.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_items_custom.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_items_relics.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_items_souvenir_affixes.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_units_custom.txt"
+        ],
+        "truncated": false,
+        "map_reduce": true,
+        "chunks": 7
+      }
+    }
+  ]
+}
