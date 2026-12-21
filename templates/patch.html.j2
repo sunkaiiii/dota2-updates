@@ -33,8 +33,10 @@
     <div class="section">
       <h3>{{ sec.category|category_label }}</h3>
       {% for entry in sec.entries %}
+      {% set ico = entry_icon(sec.category, entry.internal_name) %}
       <div class="entry">
         <div class="entry-title">
+          {% if ico %}<img class="entry-icon icon-{{ ico.kind }}" src="{{ ico.url }}" alt="" width="{{ ico.width }}" height="{{ ico.height }}" loading="lazy" decoding="async" referrerpolicy="no-referrer"{% if ico.fallback %} data-fallback="{{ ico.fallback }}"{% endif %} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}">{% endif %}
           <strong>{{ entry.title }}</strong>
           {% if entry.internal_name %}<code class="internal">{{ entry.internal_name }}</code>{% endif %}
         </div>

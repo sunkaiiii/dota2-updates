@@ -19,6 +19,7 @@ from vpk import VpkArchive  # noqa: E402
 import vdf_text  # noqa: E402
 import sync_glossary as sg  # noqa: E402
 import build_publish as bp  # noqa: E402
+import icons  # noqa: E402
 
 
 def main() -> int:
@@ -68,6 +69,33 @@ def main() -> int:
         check("schema_rejects_empty_nontrivial", False, "should have failed")
     except bp.ValidationError:
         check("schema_rejects_empty_nontrivial", True, "minor without sections rejected")
+
+    # Texture aliases + icon mapping (pure, no network)
+    aliases_vpk = sg.extract_texture_aliases(vpk)
+    check("texture_alias_extract", len(aliases_vpk) >= 30 and aliases_vpk.get("chen_anoint") == "chen_holy_persuasion", f"{len(aliases_vpk)} aliases, chen_anoint={aliases_vpk.get('chen_anoint')}")
+    apath = resolve_path(cfg.get("texture_alias_path", icons.DEFAULT_ALIAS_RELPATH))
+    check("texture_alias_file", apath.exists(), str(apath))
+    aliases = icons.load_aliases(apath)
+
+    ab = icons.resolve_icon("abilities", "antimage_mana_break", aliases)
+    check("icon_ability_direct", bool(ab) and ab["url"].endswith("/abilities/antimage_mana_break.png") and "fallback" not in ab, str(ab))
+    ab_alias = icons.resolve_icon("abilities", "chen_anoint", aliases)
+    check("icon_ability_alias", bool(ab_alias) and ab_alias["url"].endswith("/abilities/chen_holy_persuasion.png") and ab_alias.get("fallback", "").endswith("/abilities/chen_anoint.png"), str(ab_alias))
+    check("icon_alias_slash_normalized", icons.clean_texture_name("consumables/seasonal_throw_snowball") == "seasonal_throw_snowball")
+    it = icons.resolve_icon("items", "item_kaya_and_sange", aliases)
+    check("icon_item", bool(it) and it["url"].endswith("/items/kaya_and_sange.png") and (it["width"], it["height"]) == (44, 32), str(it))
+    hr = icons.resolve_icon("heroes", "npc_dota_hero_antimage", aliases)
+    check("icon_hero", bool(hr) and hr["url"].endswith("/heroes/icons/antimage.png"), str(hr))
+    skipped = [
+        icons.resolve_icon("abilities", "special_bonus_unique_antimage", aliases),
+        icons.resolve_icon("abilities", "npc_abilities_custom", aliases),
+        icons.resolve_icon("items", "item_recipe_black_king_bar", aliases),
+        icons.resolve_icon("items", "item_dark_carnival_game_mode/augment_cleanser", aliases),
+        icons.resolve_icon("heroes", "DarkCarnival_HeroSelect", aliases),
+        icons.resolve_icon("gameplay", "dark_carnival_game_mode", aliases),
+        icons.resolve_icon("abilities", "../evil", aliases),
+    ]
+    check("icon_skips_non_icons", all(x is None for x in skipped), str(skipped))
 
     ok = all(r["ok"] for r in results)
     print(json.dumps({"status": "OK" if ok else "FAILED", "elapsed_ms": int((time.time()-started)*1000), "checks": len(results), "results": results}, ensure_ascii=False, indent=2))

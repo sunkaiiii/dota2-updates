@@ -7,6 +7,8 @@
   "upstream_branch": "master",
   "glossary_path": "../cache/glossary.json",
   "glossary_report_path": "../cache/glossary_report.json",
+  "texture_alias_path": "../cache/texture_alias.json",
+  "icon_cdn_base": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react",
   "work_dir": "../cache/work",
   "logs_dir": "../logs",
   "dota2_client_dir": "~/Library/Application Support/Steam/steamapps/common/dota 2 beta",

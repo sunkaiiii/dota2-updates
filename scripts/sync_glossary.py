@@ -34,6 +34,7 @@ from common import (  # noqa: E402
 )
 from vpk import VpkArchive  # noqa: E402
 import vdf_text  # noqa: E402
+from icons import clean_texture_name  # noqa: E402
 
 try:
     import vdf as _vdf_mod  # type: ignore
@@ -46,8 +47,14 @@ except Exception:  # pragma: no cover
     requests = None
 
 LOC_PREFIX = "resource/localization/"
+NPC_PREFIX = "scripts/npc/"
 DATAFEED_BASE = "https://www.dota2.com/datafeed"
 SS_RE = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s+"((?:[^"\\]|\\.)*)"\s*$', re.M)
+# Ability blocks declare {"<ability_name>" { ... "AbilityTextureName" "<texture>" ... }}.
+# AbilityTextureName sits at the top of the block before any nested sub-block.
+TEXTURE_ALIAS_RE = re.compile(
+    r'"([A-Za-z0-9_]+)"\s*\{([^{}]*?)"AbilityTextureName"\s+"([^"]+)"', re.S
+)
 
 
 class TokenParseError(RuntimeError):
@@ -252,6 +259,30 @@ def get_client_version(client_dir: Path) -> str:
     return "unknown"
 
 
+def extract_texture_aliases(vpk: VpkArchive) -> dict[str, str]:
+    """Collect ability -> AbilityTextureName aliases from VPK npc scripts.
+
+    Only names that differ from the ability's own internal name are kept;
+    texture values are reduced to their bare file stem (e.g.
+    ``consumables/seasonal_throw_snowball`` -> ``seasonal_throw_snowball``).
+    """
+    aliases: dict[str, str] = {}
+    paths = sorted(p for p in vpk.list_paths(NPC_PREFIX) if p.endswith(".txt"))
+    for path in paths:
+        try:
+            text = vpk.read(path).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            continue
+        if "AbilityTextureName" not in text:
+            continue
+        for m in TEXTURE_ALIAS_RE.finditer(text):
+            key = m.group(1).lower()
+            tex = clean_texture_name(m.group(3))
+            if tex and key != tex:
+                aliases[key] = tex
+    return dict(sorted(aliases.items()))
+
+
 def build_glossary(cfg: dict, force_fallback: bool = False, no_datafeed: bool = False) -> dict:
     client_dir = Path(os.path.expanduser(cfg["dota2_client_dir"]))
     dir_vpk = client_dir / "game" / "dota" / "pak01_dir.vpk"
@@ -352,6 +383,7 @@ def build_glossary(cfg: dict, force_fallback: bool = False, no_datafeed: bool = 
         short = name.replace("item_", "") if isinstance(name, str) and name.startswith("item_") else None
         add_entity(name, short, it.get("zh"), it.get("en"), "item")
 
+    texture_aliases = extract_texture_aliases(vpk)
     client_version = get_client_version(client_dir)
     meta = {
         "schema": 1,
@@ -370,6 +402,7 @@ def build_glossary(cfg: dict, force_fallback: bool = False, no_datafeed: bool = 
             "duplicate_keys_merged": duplicate_keys,
             "normalized_aliases": len(normalized),
             "entities": len(entities),
+            "texture_aliases": len(texture_aliases),
         },
         "datafeed": {
             "ok": df.get("ok", False),
@@ -396,7 +429,11 @@ def build_glossary(cfg: dict, force_fallback: bool = False, no_datafeed: bool = 
         "en_only_samples": [k for k, v in tokens.items() if not v["translated"]][:50],
         "untranslated_count": sum(1 for v in tokens.values() if not v["translated"]),
     }
-    return {"glossary": glossary, "report": report}
+    return {
+        "glossary": glossary,
+        "report": report,
+        "texture_aliases": texture_aliases,
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -410,15 +447,19 @@ def main(argv: list[str]) -> int:
         out = build_glossary(cfg, force_fallback=force_fallback, no_datafeed=no_datafeed)
         glossary_path = resolve_path(cfg["glossary_path"])
         report_path = resolve_path(cfg["glossary_report_path"])
+        alias_path = resolve_path(cfg.get("texture_alias_path", "../cache/texture_alias.json"))
         glossary_path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_text(glossary_path, json.dumps(out["glossary"], ensure_ascii=False, separators=(",", ":")))
         atomic_write_json(report_path, out["report"])
+        atomic_write_json(alias_path, out["texture_aliases"])
         meta = out["glossary"]["meta"]
         status = "OK"
         print(json.dumps({
             "status": status,
             "glossary_path": str(glossary_path),
             "bytes": glossary_path.stat().st_size,
+            "texture_alias_path": str(alias_path),
+            "texture_aliases": len(out["texture_aliases"]),
             "counts": meta["counts"],
             "parser_counts": meta["parser_counts"],
             "datafeed": meta["datafeed"],

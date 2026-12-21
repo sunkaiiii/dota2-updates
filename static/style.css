@@ -107,9 +107,12 @@ h3::before { content: ""; width: 4px; height: 0.95em; border-radius: 2px; backgr
 .update-id { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, Menlo, monospace; }
 .section { border-top: 1px dashed var(--border); margin-top: 16px; }
 .entry { margin: 10px 0 16px; }
-.entry-title { margin-bottom: 4px; }
+.entry-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 4px; }
 .entry-title strong { font-size: 1.02rem; }
-.internal { margin-left: 8px; color: var(--muted); font-size: 0.78em; opacity: 0.85; }
+/* Official CDN icons: lazily loaded, removed by onerror when missing (no broken images) */
+.entry-icon { flex: 0 0 auto; width: 32px; height: 32px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); background: var(--code-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }
+.entry-icon.icon-item { width: 44px; }
+.internal { margin-left: 0; color: var(--muted); font-size: 0.78em; opacity: 0.85; }
 .changes { list-style: none; margin: 6px 0 0; padding-left: 0; }
 .changes li { position: relative; padding-left: 16px; margin: 5px 0; line-height: 1.85; }
 .changes li::before { content: ""; position: absolute; left: 3px; top: 0.8em; width: 5px; height: 5px; border-radius: 50%; background: var(--border); }

@@ -46,6 +46,7 @@ from common import (  # noqa: E402
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape  # noqa: E402
 from markupsafe import Markup, escape  # noqa: E402
+import icons  # noqa: E402
 
 TEMPLATES_DIR = SITE_ROOT / "templates"
 STATIC_DIR = SITE_ROOT / "static"
@@ -397,9 +398,20 @@ def patch_view_list(patches: dict[str, dict]) -> list[dict]:
     return views
 
 
+def _icon_resolver(cfg: dict):
+    """Build the Jinja global entry_icon(category, internal_name) -> dict|None."""
+    alias_path = resolve_path(cfg.get("texture_alias_path", icons.DEFAULT_ALIAS_RELPATH))
+    aliases = icons.load_aliases(alias_path)
+    cdn_base = cfg.get("icon_cdn_base") or icons.DEFAULT_CDN_BASE
+    return lambda category, internal_name: icons.resolve_icon(
+        category, internal_name, aliases, cdn_base
+    )
+
+
 def compile_site(patches: dict[str, dict], cfg: dict, now_iso: str | None = None) -> dict[str, str]:
     """Render every file under docs/ in memory; returns relpath -> content."""
     env = _jinja_env()
+    env.globals["entry_icon"] = _icon_resolver(cfg)
     now_iso = now_iso or utc_now_iso()
     base_url = cfg["site_base_url"].rstrip("/")
     views = patch_view_list(patches)
