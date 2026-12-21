@@ -377,7 +377,7 @@ def unpushed_count(cfg: dict) -> int:
 
 def pull_rebase_and_push(cfg: dict) -> None:
     branch = cfg.get("repo_branch", "main")
-    pr = run_git(["pull", "--rebase", "--no-edit", "origin", branch], SITE_ROOT, cfg, timeout=240)
+    pr = run_git(["pull", "--rebase", "--autostash", "--no-edit", "origin", branch], SITE_ROOT, cfg, timeout=240)
     if pr.returncode != 0:
         run_git(["rebase", "--abort"], SITE_ROOT, cfg)
         raise PushError(f"git pull --rebase failed: {pr.stderr.strip()[:600]}")

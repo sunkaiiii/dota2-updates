@@ -374,18 +374,21 @@ def build_bundle(
     glossary: dict,
     dirs: dict,
 ) -> dict:
+    """Build the analysis bundle for one non-trivial version group.
+
+    No diff text is discarded: when the total whitelist diff exceeds the
+    Map-Reduce threshold, every file diff is split (at line boundaries) across
+    bounded chunk files so the whole change set is readable chunk by chunk.
+    """
     wl_files = item["wl_files"]
     per_file = []
     texts_for_hits = []
     total_chars = 0
-    max_file_chars = int(cfg.get("max_file_diff_chars", 14000))
     for finfo in wl_files:
         path = finfo["path"]
         raw = file_diff(repo, base, head, path, cfg)
-        truncated = False
-        if len(raw) > max_file_chars:
-            raw = raw[:max_file_chars] + f"\n... [truncated, original {len(raw)} chars]\n"
-            truncated = True
+        if not raw.strip():
+            continue
         total_chars += len(raw)
         cat = classify_path(path) or "other"
         per_file.append(
@@ -394,7 +397,6 @@ def build_bundle(
                 "category": cat,
                 "status": finfo["status"],
                 "chars": len(raw),
-                "truncated": truncated,
                 "diff": raw,
             }
         )
@@ -402,61 +404,101 @@ def build_bundle(
     hits = collect_glossary_hits(texts_for_hits, glossary)
     threshold = int(cfg.get("map_reduce_threshold_chars", 30000))
     map_reduce = total_chars > threshold
-    chunk_meta = []
+    chunk_meta: list[dict] = []
     if map_reduce:
-        chunk_limit = max(8000, threshold // 2)
+        chunk_limit = max(6000, threshold // 2)
         chunk_dir = dirs["chunks"] / item["filename"].replace(".json", "")
         chunk_dir.mkdir(parents=True, exist_ok=True)
+
+        # Split every file diff into line-bounded segments <= chunk_limit.
+        segments: list[dict] = []
+        for f in per_file:
+            lines = f["diff"].splitlines(keepends=True)
+            if f["chars"] <= chunk_limit:
+                segments.append({"path": f["path"], "category": f["category"], "text": f["diff"], "part": 1, "parts": 1})
+                continue
+            parts: list[str] = []
+            buf: list[str] = []
+            blen = 0
+            for ln in lines:
+                if buf and blen + len(ln) > chunk_limit:
+                    parts.append("".join(buf))
+                    buf, blen = [], 0
+                buf.append(ln)
+                blen += len(ln)
+            if buf:
+                parts.append("".join(buf))
+            for pi, ptxt in enumerate(parts, 1):
+                segments.append({"path": f["path"], "category": f["category"], "text": ptxt, "part": pi, "parts": len(parts)})
+
         chunks: list[dict] = []
         cur: list[dict] = []
         cur_len = 0
-        for f in per_file:
-            if cur and cur_len + f["chars"] > chunk_limit:
-                chunks.append({"files": cur, "chars": cur_len})
+        for seg in segments:
+            if cur and cur_len + len(seg["text"]) > chunk_limit:
+                chunks.append({"segments": cur, "chars": cur_len})
                 cur, cur_len = [], 0
-            cur.append(f)
-            cur_len += f["chars"]
+            cur.append(seg)
+            cur_len += len(seg["text"])
         if cur:
-            chunks.append({"files": cur, "chars": cur_len})
+            chunks.append({"segments": cur, "chars": cur_len})
+
         for idx, ch in enumerate(chunks, 1):
-            chunk_text = "\n".join(
-                f"### FILE {f['path']} ({f['category']}, {f['status']}, {f['chars']} chars)\n{f['diff']}"
-                for f in ch["files"]
-            )
+            blocks = []
+            files_in_chunk = []
+            for seg in ch["segments"]:
+                label = f"### FILE {seg['path']} ({seg['category']}"
+                if seg["parts"] > 1:
+                    label += f", part {seg['part']}/{seg['parts']}"
+                label += f", {len(seg['text'])} chars)"
+                blocks.append(label + "\n" + seg["text"])
+                if seg["path"] not in files_in_chunk:
+                    files_in_chunk.append(seg["path"])
+            chunk_text = "\n".join(blocks)
             cpath = chunk_dir / f"chunk-{idx:02d}.txt"
             atomic_write_text(cpath, chunk_text)
             chunk_meta.append(
                 {
                     "index": idx,
-                    "files": [f["path"] for f in ch["files"]],
+                    "files": files_in_chunk,
                     "chars": len(chunk_text),
                     "path": str(cpath),
                 }
             )
+        brief = {
+            "schema": 1,
+            "generated_at_utc": fmt_utc(utc_now()),
+            "item": item,
+            "map_reduce": True,
+            "diff_total_chars": total_chars,
+            "files": [
+                {k: v for k, v in f.items() if k != "diff"} for f in per_file
+            ],
+            "chunks": chunk_meta,
+            "glossary_hits": hits,
+            "notes": [
+                "大版本：diff 已按行边界无损拆分为若干 chunk 文件（见 chunks[].path）。",
+                "请先逐 chunk 阅读并各自摘要（Map），再合并为单条 sub-update JSON（Reduce）。",
+                "数值/字段/内部名必须来自 chunk 或 glossary_hits；translated=false 的术语保留英文原文并标注暂无国服译名。",
+            ],
+        }
+        atomic_write_json(dirs["bundles"] / item["filename"], brief)
+        return brief
+
     bundle = {
         "schema": 1,
         "generated_at_utc": fmt_utc(utc_now()),
         "item": item,
-        "map_reduce": map_reduce,
+        "map_reduce": False,
         "diff_total_chars": total_chars,
         "files": per_file,
-        "chunks": chunk_meta,
+        "chunks": [],
         "glossary_hits": hits,
         "notes": [
             "数值/字段/内部名必须来自本 bundle 或 glossary_hits；术语译名以 glossary_hits 为准。",
             "translated=false 的术语保留英文原文并标注暂无国服译名。",
-            "若 map_reduce=true，请先逐 chunk 摘要，再合并输出单条 sub-update JSON。",
         ],
     }
-    if map_reduce:
-        # Drop big inline diffs from the top-level bundle summary; chunks carry the text.
-        brief = dict(bundle)
-        brief["files"] = [
-            {k: v for k, v in f.items() if k != "diff"} for f in per_file
-        ]
-        brief["chunk_files"] = [c["path"] for c in chunk_meta]
-        atomic_write_json(dirs["bundles"] / item["filename"], brief)
-        return brief
     atomic_write_json(dirs["bundles"] / item["filename"], bundle)
     return bundle
 
