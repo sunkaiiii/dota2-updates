@@ -1,0 +1,18 @@
+{
+  "site_base_url": "https://sunkaiiii.github.io/dota2-updates",
+  "github_repo": "sunkaiiii/dota2-updates",
+  "repo_branch": "main",
+  "upstream_path": "../upstream/GameTracking-Dota2",
+  "upstream_remote": "origin",
+  "upstream_branch": "master",
+  "glossary_path": "../cache/glossary.json",
+  "glossary_report_path": "../cache/glossary_report.json",
+  "work_dir": "../cache/work",
+  "logs_dir": "../logs",
+  "dota2_client_dir": "~/Library/Application Support/Steam/steamapps/common/dota 2 beta",
+  "max_nontrivial_per_run": 3,
+  "map_reduce_threshold_chars": 30000,
+  "max_file_diff_chars": 14000,
+  "min_free_gb": 5,
+  "ssh_key_path": "../.keys/dota2_updates_deploy_key"
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Dota 2 客户端更新追踪</title>
+    <link>{{ base_url }}/</link>
+    <atom:link href="{{ base_url }}/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
+    <language>zh-cn</language>
+    <lastBuildDate>{{ last_build_date_rfc822 }}</lastBuildDate>
+    <generator>dota2-updates site builder</generator>
+    {% for it in items %}
+    <item>
+      <title>Dota 2 客户端更新 {{ it.version }}：{{ it.headline }}</title>
+      <link>{{ base_url }}/patch/{{ it.slug }}.html#{{ it.update_id }}</link>
+      <guid isPermaLink="false">{{ guid_prefix }}:patch:{{ it.update_id }}</guid>
+      <pubDate>{{ it.pub_date_rfc822 }}</pubDate>
+      <category>{{ it.importance|importance_label }} / {{ it.version }}</category>
+      <description>{{ it.summary_plain }}</description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>

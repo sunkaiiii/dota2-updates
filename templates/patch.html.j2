@@ -1,0 +1,61 @@
+{% extends "base.html.j2" %}
+{% block title %}Dota 2 客户端更新 #{{ version }} · Dota 2 更新追踪{% endblock %}
+{% block content %}
+<p class="back"><a href="../index.html">← 返回时间线</a></p>
+<header class="patch-header">
+  <h1>Dota 2 客户端更新 <span class="ver">#{{ version }}</span></h1>
+  <p class="sub">{{ updates|length }} 条更新记录 · 按时间倒序</p>
+</header>
+
+{% for u in updates %}
+<section class="update importance-{{ u.importance }}" id="{{ u.update_id }}">
+  <div class="card-head">
+    <span class="badge badge-{{ u.importance }}">{{ u.importance|importance_label }}</span>
+    <span class="update-id">{{ u.update_id }}</span>
+  </div>
+  <h2>{{ u.headline }}</h2>
+  <p class="meta">
+    <time datetime="{{ u.commit_time_utc }}" data-utc="{{ u.commit_time_utc }}">{{ u.commit_time_utc|utc_text }}</time>
+    <span class="sep">·</span>提交
+    {% for c in u.commits %}<a href="https://github.com/SteamTracking/GameTracking-Dota2/commit/{{ c }}" rel="noopener"><code>{{ c }}</code></a>{% if not loop.last %} {% endif %}{% endfor %}
+    <span class="sep">·</span>解析于 <time datetime="{{ u.processed_time_utc }}" data-utc="{{ u.processed_time_utc }}">{{ u.processed_time_utc|utc_text }}</time>
+  </p>
+
+  {% if u.sections %}
+    {% for sec in u.sections %}
+    <div class="section">
+      <h3>{{ sec.category|category_label }}</h3>
+      {% for entry in sec.entries %}
+      <div class="entry">
+        <div class="entry-title">
+          <strong>{{ entry.title }}</strong>
+          {% if entry.internal_name %}<code class="internal">{{ entry.internal_name }}</code>{% endif %}
+        </div>
+        <ul class="changes">
+          {% for ch in entry.changes %}
+          <li>
+            {% if ch.field %}<code class="field">{{ ch.field }}</code>{% endif %}
+            <span class="change-text">{{ ch.text }}</span>
+            {% if not ch.translated %}<span class="tag tag-untranslated">英文原文 / 暂无国服译名</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty-note">本次更新没有需要列出的玩法或本地化条目（已确定性判定为 trivial，未调用模型）。</p>
+  {% endif %}
+
+  {% if u.sources and u.sources.files %}
+  <details class="sources">
+    <summary>分析覆盖的文件（{{ u.sources.files|length }}）{% if u.sources.map_reduce %} · Map-Reduce 分块{% endif %}{% if u.sources.truncated %} · 含截断{% endif %}</summary>
+    <ul>
+      {% for f in u.sources.files %}<li><code>{{ f }}</code></li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

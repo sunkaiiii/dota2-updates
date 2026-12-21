@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dota 2 客户端更新追踪{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset_prefix }}assets/style.css">
+  <link rel="alternate" type="application/rss+xml" title="Dota 2 客户端更新追踪 RSS" href="{{ asset_prefix }}rss.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ asset_prefix }}index.html">Dota 2 更新追踪</a>
+      <nav class="site-nav">
+        <a href="{{ asset_prefix }}index.html">时间线</a>
+        <a href="{{ asset_prefix }}rss.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap site-footer">
+    <p>数据来源：<a href="https://github.com/SteamTracking/GameTracking-Dota2" rel="noopener">SteamTracking/GameTracking-Dota2</a>
+      · 静态生成于 <time datetime="{{ generated_at_utc }}" data-utc="{{ generated_at_utc }}">{{ generated_at_utc|utc_text }}</time></p>
+    <p class="muted">时间以 UTC 存储，页面加载后由浏览器脚本按您的系统时区显示并附时区标识（如 ACDT / UTC+8）；未启用脚本时显示 UTC。</p>
+  </footer>
+  <script>
+    (function () {
+      function tzLabel(d) {
+        try {
+          var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(d);
+          var tz = '';
+          for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'timeZoneName') { tz = parts[i].value; break; } }
+          if (tz.indexOf('GMT') === 0) return 'UTC' + tz.slice(3);
+          return tz || 'UTC';
+        } catch (e) { return 'UTC'; }
+      }
+      function fmt(el) {
+        var raw = el.getAttribute('datetime') || el.getAttribute('data-utc');
+        if (!raw) return;
+        var d = new Date(raw);
+        if (isNaN(d.getTime())) return;
+        try {
+          var opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+          var s = new Intl.DateTimeFormat(undefined, opts).format(d);
+          el.textContent = s + ' ' + tzLabel(d);
+          el.setAttribute('title', d.toISOString());
+        } catch (e) { /* keep UTC fallback text */ }
+      }
+      var nodes = document.querySelectorAll('time[data-utc]');
+      for (var i = 0; i < nodes.length; i++) fmt(nodes[i]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html.j2" %}
+{% block title %}Dota 2 客户端更新追踪{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Dota 2 客户端更新</h1>
+  <p class="sub">按客户端版本倒序排列 · 共 {{ patches|length }} 个版本 · 数据源自上游仓库自动追踪</p>
+</section>
+
+{% if patches %}
+<section class="timeline">
+  {% for p in patches %}
+  <article class="card importance-{{ p.importance }}">
+    <div class="card-head">
+      <span class="ver">#{{ p.version }}</span>
+      <span class="badge badge-{{ p.importance }}">{{ p.importance|importance_label }}</span>
+      {% if p.updates|length > 1 %}<span class="chip">含 {{ p.updates|length }} 条更新</span>{% endif %}
+    </div>
+    <h2><a href="patch/{{ p.slug }}.html">{{ p.latest.headline }}</a></h2>
+    <p class="meta">
+      <time datetime="{{ p.latest.commit_time_utc }}" data-utc="{{ p.latest.commit_time_utc }}">{{ p.latest.commit_time_utc|utc_text }}</time>
+      <span class="sep">·</span>提交 <code>{{ p.latest.short_sha }}</code>
+      {% if p.latest.importance == 'trivial' %}<span class="sep">·</span><span class="muted">未调用模型（确定性跳过）</span>{% endif %}
+    </p>
+    <p class="more"><a href="patch/{{ p.slug }}.html">查看详情 →</a></p>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">暂无更新记录。</p>
+{% endif %}
+{% endblock %}
