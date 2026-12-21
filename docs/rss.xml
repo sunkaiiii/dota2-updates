@@ -6,8 +6,16 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:09:19 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:09:23 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7045：仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7045.html#7045-a8e2e7c1</link>
+      <guid isPermaLink="false">dota2-updates:patch:7045-a8e2e7c1</guid>
+      <pubDate>Sat, 19 Dec 2026 05:05:46 +0000</pubDate>
+      <category>trivial · 仅清单 / 7045</category>
+      <description>仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</description>
+    </item>
     <item>
       <title>Dota 2 客户端更新 7044：为陈（Chen）的「祝圣狂热者」机制预留中立生物 Ability4 技能槽：67 个中立单位更新注释，7 个单位将升级技能顺延至 Ability5。</title>
       <link>https://sunkaiiii.github.io/dota2-updates/patch/7044.html#7044-a6846078</link>
