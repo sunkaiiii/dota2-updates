@@ -1,0 +1,72 @@
+# dota2-updates
+
+Dota 2 客户端更新自动追踪静态站（本地 Agent 驱动，零云端服务器、零 GitHub Actions）。
+
+- 线上地址：https://sunkaiiii.github.io/dota2-updates/
+- RSS：https://sunkaiiii.github.io/dota2-updates/rss.xml
+- 数据源：`SteamTracking/GameTracking-Dota2`（默认分支 `master`）
+
+## 目录（site 仓库内）
+
+```
+scripts/   sync_glossary.py  extract.py  build_publish.py  preflight.py  selftest.py
+           common.py  vpk.py  vdf_text.py
+templates/ index.html.j2  patch.html.j2  rss.xml.j2  base.html.j2
+static/    style.css
+data/      state.json  patches/<ClientVersion>.json
+docs/      GitHub Pages 产物（index.html、patch/*.html、rss.xml、.nojekyll、assets/）
+```
+
+site 仓库之外（不进入 Git）：
+
+- `../upstream/GameTracking-Dota2/`：上游浅克隆镜像（`--depth=50`）
+- `../cache/glossary.json`、`../cache/glossary_report.json`：本地术语库（约 44 MB，由 `sync_glossary.py` 生成）
+- `../cache/work/`：每轮 extract 生成的队列、bundle、chunk、trivial/模型载荷
+- `../logs/heartbeat.jsonl`：每次脚本运行的起止时间、状态与耗时
+- `../.keys/`：SSH Deploy Key（`chmod 700`，私钥 `chmod 600`）
+
+## 运行链路
+
+1. `scripts/extract.py`
+   - 先检查 `site/` 是否有未推送本地提交（`git rev-list --count @{u}..HEAD`）；有则先执行 `build_publish.py --push-only` 补推，失败即退出（不向前推进）。
+   - `git ls-remote` 预检上游；无新提交直接 `NO_UPDATES`（零模型消耗）。
+   - `git fetch` 后按 `rev-list --reverse last..origin/master` 正序分组到 `ClientVersion`；同一运行内连续同版本合并为累积 Diff。
+   - 白名单过滤；仅 manifests / 清单 / 引擎诊断字符串变动的版本判为 trivial，由 `extract.py` 生成确定性载荷，不调用模型。
+   - 非 trivial 版本写 bundle（含 glossary 命中）；超过 `map_reduce_threshold_chars` 时按行边界无损拆分为多个 chunk 文件（Map-Reduce）。
+   - 单次运行最多 `max_nontrivial_per_run`（默认 3）个非 trivial 版本，其余留待下一轮。
+   - 跨天同版本号再次出现：`mode=append`，新子更新追加到现有 `patches/<version>.json` 的 `updates[]`，禁止改写旧子更新；非连续版本回退使用 `7044-2.json` 后缀。
+
+2. 模型（WorkBuddy 每日自动化）按 `cache/work/queue.json` 逐项处理：
+   - trivial 项：无需模型，直接进入第 3 步；
+   - 非 trivial 项：阅读 `cache/work/bundles/<file>`（或 `chunks[].path`）与 `glossary_hits`，将单条 sub-update JSON 写入 `cache/work/payloads/<file>`。
+
+3. `scripts/build_publish.py --accept <index>`
+   - 校验载荷 Schema 与队列元数据；对已有 `updates[]` 的追加做防覆写校验。
+   - 全量重新编译 `docs/`（in-memory 编译通过后才落盘并推进 `state.json`）。
+   - `git add docs data` → commit → `pull --rebase --autostash` → push（`GIT_TERMINAL_PROMPT=0`，SSH Deploy Key）。
+   - 推送失败时保留本地提交并返回非零；下一轮 `extract.py` 的未推送检查会自动补推。
+
+## 白名单与噪音策略
+
+实质内容（纳入分析）：`scripts/npc/**`、`scripts/**/*.vdata*`、`resource/localization/*_english.txt`（含 addons）、`patchnotes/**`。
+
+明确排除的噪音：`manifests/*`、`game/dota/pak01_dir.txt`、`*readonly_tools_asset_info.txt`、`DumpSource2/*`、以及全部 `*_strings.txt`（`game/bin/win64/engine2_strings.txt`、`networksystem_strings.txt`、`game/dota/bin/win64/server_strings.txt`、`client_strings.txt`：实测为引擎/网络调试串、源码行号或乱码串变化，不纳入白名单）。仅被排除文件 + `steam.inf` 变动的版本直接判定为 `trivial`。
+
+## 展示约定
+
+- 数据与 RSS 全部存 UTC；页面 `<time data-utc>` 由内联 JS 按访客系统时区渲染并附时区标识（如 `ACDT` / `UTC+8`），未启用 JS 时显示 UTC。
+- RSS 2.0：绝对链接、RFC 822 `+0000` 时间、`guid isPermaLink="false"`（`dota2-updates:patch:<update_id>`）；追加子更新会产生新 `update_id` → 新 guid。
+- 中文术语缺失（`translated=false`）在页面标注“英文原文 / 暂无国服译名”。
+
+## 常用命令
+
+```bash
+cd /Users/kaisun/Documents/GitHub/dota2-updates/site
+../.venv/bin/python scripts/preflight.py
+../.venv/bin/python scripts/sync_glossary.py      # 客户端版本变化后重跑
+../.venv/bin/python scripts/selftest.py
+../.venv/bin/python scripts/extract.py            # 输出 cache/work/queue.json
+../.venv/bin/python scripts/build_publish.py --accept 0
+../.venv/bin/python scripts/build_publish.py --validate
+../.venv/bin/python scripts/build_publish.py --rebuild
+```
