@@ -790,8 +790,8 @@ def main(argv: list[str]) -> int:
                 item["glossary_hits"] = len(bundle.get("glossary_hits", []))
             items.append(item)
             versions_out.append(grp["version"])
-            model_count += sum(1 for i in items if i["model_required"])
             base = grp["last_sha"]
+        model_count = nontrivial_seen
 
         # Persist the handful of metadata lists separately for convenience.
         payload = {
