@@ -6,8 +6,16 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:09:11 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:09:15 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7043：仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7043.html#7043-0d0e6045</link>
+      <guid isPermaLink="false">dota2-updates:patch:7043-0d0e6045</guid>
+      <pubDate>Fri, 18 Dec 2026 20:43:09 +0000</pubDate>
+      <category>trivial · 仅清单 / 7043</category>
+      <description>仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</description>
+    </item>
     <item>
       <title>Dota 2 客户端更新 7042：仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</title>
       <link>https://sunkaiiii.github.io/dota2-updates/patch/7042.html#7042-714cb4cc</link>
