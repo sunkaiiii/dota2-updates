@@ -6,8 +6,16 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:08:52 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:09:07 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7041：暗黑狂欢节遗物「筑巢瓮」生命与伤害系数 110% → 85%，同时更新英雄选择界面的「近期改动」强化列表。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7041.html#7041-6b7e8b19</link>
+      <guid isPermaLink="false">dota2-updates:patch:7041-6b7e8b19</guid>
+      <pubDate>Fri, 18 Dec 2026 02:40:05 +0000</pubDate>
+      <category>一般 / 7041</category>
+      <description>暗黑狂欢节遗物「筑巢瓮」生命与伤害系数 110% → 85%，同时更新英雄选择界面的「近期改动」强化列表。 [物品] 暗黑狂欢节遗物：筑巢瓮（Nesting Urn）：生命值系数 110% → 85%（暂无国服译名） 伤害系数 110% → 85%（暂无国服译名） [本地化文本] 暗黑狂欢节「近期改动」英雄强化说明更新：重排并更新 Notes_2 强化列表（约 190 条键值变动）：移除斧王相关条目；大量强化档位统一上调，例如冷却/魔法消耗缩减 8/12/16/20% → 10/15/20/25%，伤害/射程类 50/75/100/125 → 65/100/135/170；涉及贝格至友（Bex）、破晓辰星（Dawnbreaker）、森海飞霞（Hoodwink）、祈求者（Invoker）、凯（Kez）等英雄；该批文本国服 schinese 仍缺失，最终展示以英文回退（暂无国服译名）</description>
+    </item>
     <item>
       <title>Dota 2 客户端更新 7038：暗黑狂欢节（Dark Carnival）大型平衡更新：新增 273 条改动日志，Boss/怪物机制与大量英雄、遗物、词缀数值调整。</title>
       <link>https://sunkaiiii.github.io/dota2-updates/patch/7038.html#7038-15d26bba</link>

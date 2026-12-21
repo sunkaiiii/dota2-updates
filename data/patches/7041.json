@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "version": "7041",
+  "updates": [
+    {
+      "update_id": "7041-6b7e8b19",
+      "short_sha": "6b7e8b19",
+      "commit_time_utc": "2026-12-18T02:40:05Z",
+      "processed_time_utc": "2026-12-21T00:28:00Z",
+      "importance": "minor",
+      "headline": "暗黑狂欢节遗物「筑巢瓮」生命与伤害系数 110% → 85%，同时更新英雄选择界面的「近期改动」强化列表。",
+      "commits": [
+        "6b7e8b19"
+      ],
+      "sections": [
+        {
+          "category": "items",
+          "entries": [
+            {
+              "title": "暗黑狂欢节遗物：筑巢瓮（Nesting Urn）",
+              "internal_name": "item_dark_carnival_relic_nesting_urn",
+              "changes": [
+                {
+                  "field": "health_pct",
+                  "text": "生命值系数 110% → 85%",
+                  "translated": false
+                },
+                {
+                  "field": "damage_pct",
+                  "text": "伤害系数 110% → 85%",
+                  "translated": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "localization",
+          "entries": [
+            {
+              "title": "暗黑狂欢节「近期改动」英雄强化说明更新",
+              "internal_name": "DarkCarnival_HeroSelect_RecentChanges_Notes_2",
+              "changes": [
+                {
+                  "field": "dark_carnival_game_mode_english.txt",
+                  "text": "重排并更新 Notes_2 强化列表（约 190 条键值变动）：移除斧王相关条目；大量强化档位统一上调，例如冷却/魔法消耗缩减 8/12/16/20% → 10/15/20/25%，伤害/射程类 50/75/100/125 → 65/100/135/170；涉及贝格至友（Bex）、破晓辰星（Dawnbreaker）、森海飞霞（Hoodwink）、祈求者（Invoker）、凯（Kez）等英雄；该批文本国服 schinese 仍缺失，最终展示以英文回退",
+                  "translated": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": {
+        "files": [
+          "game/dota/pak01_dir/resource/localization/dark_carnival_game_mode_english.txt",
+          "game/dota_addons/dark_carnival/scripts/npc/npc_items_relics.txt"
+        ],
+        "truncated": false,
+        "map_reduce": true,
+        "chunks": 4
+      }
+    }
+  ]
+}
