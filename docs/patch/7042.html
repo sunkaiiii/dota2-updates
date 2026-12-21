@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dota 2 客户端更新 #7042 · Dota 2 更新追踪</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="alternate" type="application/rss+xml" title="Dota 2 客户端更新追踪 RSS" href="../rss.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html">Dota 2 更新追踪</a>
+      <nav class="site-nav">
+        <a href="../index.html">时间线</a>
+        <a href="../rss.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<p class="back"><a href="../index.html">← 返回时间线</a></p>
+<header class="patch-header">
+  <h1>Dota 2 客户端更新 <span class="ver">#7042</span></h1>
+  <p class="sub">1 条更新记录 · 按时间倒序</p>
+</header>
+
+<section class="update importance-trivial" id="7042-714cb4cc">
+  <div class="card-head">
+    <span class="badge badge-trivial">trivial · 仅清单</span>
+    <span class="update-id">7042-714cb4cc</span>
+  </div>
+  <h2>仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</h2>
+  <p class="meta">
+    <time datetime="2026-12-18T17:49:06Z" data-utc="2026-12-18T17:49:06Z">2026-12-18 17:49 UTC</time>
+    <span class="sep">·</span>提交
+<a href="https://github.com/SteamTracking/GameTracking-Dota2/commit/714cb4cc" rel="noopener"><code>714cb4cc</code></a>    <span class="sep">·</span>解析于 <time datetime="2026-12-21T00:07:00Z" data-utc="2026-12-21T00:07:00Z">2026-12-21 00:07 UTC</time>
+  </p>
+
+    <p class="empty-note">本次更新没有需要列出的玩法或本地化条目（已确定性判定为 trivial，未调用模型）。</p>
+
+  <details class="sources">
+    <summary>分析覆盖的文件（6）</summary>
+    <ul>
+<li><code>game/dota/steam.inf</code></li><li><code>manifests/manifest_373301.txt</code></li><li><code>manifests/manifest_373303.txt</code></li><li><code>manifests/manifest_373304.txt</code></li><li><code>manifests/manifest_373306.txt</code></li><li><code>manifests/manifest_381450.txt</code></li>    </ul>
+  </details>
+</section>
+  </main>
+  <footer class="wrap site-footer">
+    <p>数据来源：<a href="https://github.com/SteamTracking/GameTracking-Dota2" rel="noopener">SteamTracking/GameTracking-Dota2</a>
+      · 静态生成于 <time datetime="2026-12-21T00:09:11Z" data-utc="2026-12-21T00:09:11Z">2026-12-21 00:09 UTC</time></p>
+    <p class="muted">时间以 UTC 存储，页面加载后由浏览器脚本按您的系统时区显示并附时区标识（如 ACDT / UTC+8）；未启用脚本时显示 UTC。</p>
+  </footer>
+  <script>
+    (function () {
+      function tzLabel(d) {
+        try {
+          var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(d);
+          var tz = '';
+          for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'timeZoneName') { tz = parts[i].value; break; } }
+          if (tz.indexOf('GMT') === 0) return 'UTC' + tz.slice(3);
+          return tz || 'UTC';
+        } catch (e) { return 'UTC'; }
+      }
+      function fmt(el) {
+        var raw = el.getAttribute('datetime') || el.getAttribute('data-utc');
+        if (!raw) return;
+        var d = new Date(raw);
+        if (isNaN(d.getTime())) return;
+        try {
+          var opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+          var s = new Intl.DateTimeFormat(undefined, opts).format(d);
+          el.textContent = s + ' ' + tzLabel(d);
+          el.setAttribute('title', d.toISOString());
+        } catch (e) { /* keep UTC fallback text */ }
+      }
+      var nodes = document.querySelectorAll('time[data-utc]');
+      for (var i = 0; i < nodes.length; i++) fmt(nodes[i]);
+    })();
+  </script>
+</body>
+</html>
