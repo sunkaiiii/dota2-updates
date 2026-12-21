@@ -10,6 +10,10 @@
   --major: #b4241c;
   --minor: #1f6feb;
   --trivial: #6b7480;
+  --delta-up: #c0392b;
+  --delta-up-bg: #fdecea;
+  --delta-down: #1f6feb;
+  --delta-down-bg: #e8f1ff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -24,6 +28,10 @@
     --major: #ff6b60;
     --minor: #6ea8fe;
     --trivial: #9aa4b2;
+    --delta-up: #ff8f82;
+    --delta-up-bg: rgba(255, 107, 96, 0.18);
+    --delta-down: #7cb3ff;
+    --delta-down-bg: rgba(110, 168, 254, 0.18);
   }
 }
 * { box-sizing: border-box; }
@@ -58,7 +66,8 @@ h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; }
 h2 { font-size: 1.18rem; line-height: 1.45; margin: 10px 0 8px; }
 h2 a { color: var(--text); }
 h2 a:hover { color: var(--accent); }
-h3 { font-size: 0.98rem; margin: 22px 0 10px; color: var(--muted); text-transform: none; letter-spacing: 0.02em; }
+h3 { font-size: 0.86rem; font-weight: 700; margin: 22px 0 8px; color: var(--muted); letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; }
+h3::before { content: ""; width: 4px; height: 0.95em; border-radius: 2px; background: var(--accent); opacity: 0.8; }
 .sub, .meta, .muted { color: var(--muted); font-size: 0.9rem; }
 .meta { margin: 8px 0; }
 .sep { margin: 0 6px; color: var(--border); }
@@ -97,13 +106,32 @@ h3 { font-size: 0.98rem; margin: 22px 0 10px; color: var(--muted); text-transfor
 .update { margin: 20px 0; scroll-margin-top: 16px; }
 .update-id { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, Menlo, monospace; }
 .section { border-top: 1px dashed var(--border); margin-top: 16px; }
-.entry { margin: 10px 0 14px; }
+.entry { margin: 10px 0 16px; }
 .entry-title { margin-bottom: 4px; }
-.internal { margin-left: 8px; color: var(--muted); }
-.changes { margin: 4px 0 0; padding-left: 20px; }
-.changes li { margin: 4px 0; }
-.field { margin-right: 6px; }
-.tag { font-size: 0.75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.entry-title strong { font-size: 1.02rem; }
+.internal { margin-left: 8px; color: var(--muted); font-size: 0.78em; opacity: 0.85; }
+.changes { list-style: none; margin: 6px 0 0; padding-left: 0; }
+.changes li { position: relative; padding-left: 16px; margin: 5px 0; line-height: 1.85; }
+.changes li::before { content: ""; position: absolute; left: 3px; top: 0.8em; width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+.field { margin-right: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.8em; padding: 0 0.4em; }
+.tag { font-size: 0.72rem; border: 1px dashed var(--border); border-radius: 4px; padding: 0 5px; color: var(--muted); margin-left: 6px; white-space: nowrap; opacity: 0.85; }
+
+/* Numeric adjustments: old value struck through, colored arrow, vivid new value */
+.delta { display: inline-flex; align-items: baseline; gap: 0.28em; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 0 0.15em; }
+.delta-old { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; font-size: 0.94em; }
+.delta-arrow { font-weight: 800; font-size: 0.98em; line-height: 1; }
+.delta-new { font-weight: 700; padding: 0.02em 0.42em; border-radius: 6px; line-height: 1.55; }
+.delta-up .delta-arrow { color: var(--delta-up); }
+.delta-up .delta-new { color: var(--delta-up); background: var(--delta-up-bg); }
+.delta-down .delta-arrow { color: var(--delta-down); }
+.delta-down .delta-new { color: var(--delta-down); background: var(--delta-down-bg); }
+.delta-flat .delta-arrow { color: var(--muted); }
+.delta-flat .delta-new { color: var(--text); background: var(--code-bg); }
+.new-inline { font-weight: 700; color: var(--text); background: var(--code-bg); padding: 0.02em 0.35em; border-radius: 5px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 12px 0 0; font-size: 0.82rem; color: var(--muted); }
+.legend .delta { margin: 0; }
+.legend .delta-new { font-weight: 700; }
+.legend-note { opacity: 0.85; }
 .empty-note, .empty { color: var(--muted); }
 .sources { margin-top: 16px; font-size: 0.86rem; color: var(--muted); }
 .sources summary { cursor: pointer; }

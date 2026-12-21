@@ -45,6 +45,7 @@ from common import (  # noqa: E402
 )
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape  # noqa: E402
+from markupsafe import Markup, escape  # noqa: E402
 
 TEMPLATES_DIR = SITE_ROOT / "templates"
 STATIC_DIR = SITE_ROOT / "static"
@@ -264,6 +265,106 @@ def _summary_plain(u: dict) -> str:
     return text[:900]
 
 
+# ---------------------------------------------------------------------------
+# Rich text rendering for numeric adjustments ("110% → 85%")
+# ---------------------------------------------------------------------------
+
+_NUM_SEQ = r"[-+]?\d+(?:\.\d+)?%?(?:\s*[/–—-]\s*[-+]?\d+(?:\.\d+)?%?)*"
+_DELTA_RE = re.compile(rf"(?P<old>{_NUM_SEQ})\s*(?P<arrow>→|->|=>)\s*(?P<new>{_NUM_SEQ})")
+_REWRITE_RE = re.compile(rf"(?P<lead>改为|变为|调整为|降为|升为)(?P<sp>\s*)(?P<new>{_NUM_SEQ})")
+_NUM_TOKEN_RE = re.compile(r"[-+]?\d+(?:\.\d+)?%?")
+
+_DIR_ARROW = {"up": "↑", "down": "↓", "flat": "→", "mixed": "→"}
+_DIR_LABEL = {
+    "up": "数值上调",
+    "down": "数值下调",
+    "flat": "数值未变",
+    "mixed": "数值有升有降",
+}
+
+
+def _nums(seq: str) -> list[float]:
+    return [float(tok.rstrip("%")) for tok in _NUM_TOKEN_RE.findall(seq)]
+
+
+def _delta_direction(old: str, new: str) -> str:
+    """Direction of the numeric move.
+
+    Same-length lists (5/6/7/8 -> 6/7/8/9) are compared position by position;
+    different-length lists (100 -> 100/120/140/160) fall back to comparing means.
+    """
+    o, n = _nums(old), _nums(new)
+    if not o or not n:
+        return "flat"
+    if len(o) == len(n):
+        signs = {1 if b - a > 1e-9 else -1 if b - a < -1e-9 else 0 for a, b in zip(o, n)}
+        if signs == {1}:
+            return "up"
+        if signs == {-1}:
+            return "down"
+        if signs <= {0}:
+            return "flat"
+        return "mixed"
+    om, nm = sum(o) / len(o), sum(n) / len(n)
+    if abs(nm - om) < 1e-9:
+        return "flat"
+    return "up" if nm > om else "down"
+
+
+def _delta_html(old: str, new: str) -> str:
+    d = _delta_direction(old, new)
+    return (
+        f'<span class="delta delta-{d}" title="{_DIR_LABEL[d]}">'
+        f'<span class="delta-old">{escape(old)}</span>'
+        f'<span class="delta-arrow" aria-hidden="true">{_DIR_ARROW[d]}</span>'
+        f'<span class="delta-new">{escape(new)}</span>'
+        f"</span>"
+    )
+
+
+def _rewrite_segment_html(seg: str) -> Markup:
+    """Highlight the value in phrases like "改为 50%"."""
+    out: list[Markup] = []
+    pos = 0
+    for m in _REWRITE_RE.finditer(seg):
+        out.append(escape(seg[pos:m.start()]))
+        out.append(escape(m.group("lead") + m.group("sp")))
+        out.append(Markup(f'<span class="new-inline">{escape(m.group("new"))}</span>'))
+        pos = m.end()
+    out.append(escape(seg[pos:]))
+    return Markup("").join(out)
+
+
+def _rich_text(text: object) -> Markup:
+    """Render a change/headline string with vivid numeric deltas.
+
+    "冷却时间 21/20/19/18 → 17/15/13/11 秒" becomes:
+    struck-through old value + colored arrow (↑ up / ↓ down) + bold new-value pill.
+    Colors only express numeric direction, never buff/nerf.
+    """
+    if not isinstance(text, str):
+        text = "" if text is None else str(text)
+    out: list[Markup] = []
+    pos = 0
+    for m in _DELTA_RE.finditer(text):
+        out.append(_rewrite_segment_html(text[pos:m.start()]))
+        out.append(Markup(_delta_html(m.group("old"), m.group("new"))))
+        pos = m.end()
+    out.append(_rewrite_segment_html(text[pos:]))
+    return Markup("").join(out)
+
+
+def _update_has_delta(u: dict) -> bool:
+    if isinstance(u.get("headline"), str) and _DELTA_RE.search(u["headline"]):
+        return True
+    for sec in u.get("sections", []):
+        for ent in sec.get("entries", []):
+            for ch in ent.get("changes", []):
+                if isinstance(ch.get("text"), str) and _DELTA_RE.search(ch["text"]):
+                    return True
+    return False
+
+
 def _jinja_env() -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
@@ -274,6 +375,7 @@ def _jinja_env() -> Environment:
     env.filters["importance_label"] = lambda v: IMPORTANCE_LABELS.get(v, v)
     env.filters["category_label"] = lambda v: CATEGORY_LABELS.get(v, v)
     env.filters["utc_text"] = _utc_text
+    env.filters["rich"] = _rich_text
     return env
 
 
@@ -315,6 +417,7 @@ def compile_site(patches: dict[str, dict], cfg: dict, now_iso: str | None = None
             updates=v["updates"],
             generated_at_utc=now_iso,
             asset_prefix="../",
+            show_legend=any(_update_has_delta(u) for u in v["updates"]),
         )
 
     order = []

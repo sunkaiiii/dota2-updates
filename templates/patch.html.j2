@@ -5,6 +5,13 @@
 <header class="patch-header">
   <h1>Dota 2 客户端更新 <span class="ver">#{{ version }}</span></h1>
   <p class="sub">{{ updates|length }} 条更新记录 · 按时间倒序</p>
+  {% if show_legend %}
+  <p class="legend">
+    <span>数值变化：<span class="delta delta-up" title="数值上调"><span class="delta-old">旧值</span><span class="delta-arrow">↑</span><span class="delta-new">新值</span></span> 上调</span>
+    <span><span class="delta delta-down" title="数值下调"><span class="delta-old">旧值</span><span class="delta-arrow">↓</span><span class="delta-new">新值</span></span> 下调</span>
+    <span class="legend-note">颜色只表示数值方向，不等同于增强 / 削弱</span>
+  </p>
+  {% endif %}
 </header>
 
 {% for u in updates %}
@@ -13,7 +20,7 @@
     <span class="badge badge-{{ u.importance }}">{{ u.importance|importance_label }}</span>
     <span class="update-id">{{ u.update_id }}</span>
   </div>
-  <h2>{{ u.headline }}</h2>
+  <h2>{{ u.headline|rich }}</h2>
   <p class="meta">
     <time datetime="{{ u.commit_time_utc }}" data-utc="{{ u.commit_time_utc }}">{{ u.commit_time_utc|utc_text }}</time>
     <span class="sep">·</span>提交
@@ -35,8 +42,8 @@
           {% for ch in entry.changes %}
           <li>
             {% if ch.field %}<code class="field">{{ ch.field }}</code>{% endif %}
-            <span class="change-text">{{ ch.text }}</span>
-            {% if not ch.translated %}<span class="tag tag-untranslated">英文原文 / 暂无国服译名</span>{% endif %}
+            <span class="change-text">{{ ch.text|rich }}</span>
+            {% if not ch.translated %}<span class="tag tag-untranslated" title="该字段或术语暂无国服译名，此处保留英文原文">暂无国服译名</span>{% endif %}
           </li>
           {% endfor %}
         </ul>
