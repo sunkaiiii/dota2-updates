@@ -6,8 +6,16 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:09:15 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:09:19 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7044：为陈（Chen）的「祝圣狂热者」机制预留中立生物 Ability4 技能槽：67 个中立单位更新注释，7 个单位将升级技能顺延至 Ability5。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7044.html#7044-a6846078</link>
+      <guid isPermaLink="false">dota2-updates:patch:7044-a6846078</guid>
+      <pubDate>Sat, 19 Dec 2026 00:43:13 +0000</pubDate>
+      <category>一般 / 7044</category>
+      <description>为陈（Chen）的「祝圣狂热者」机制预留中立生物 Ability4 技能槽：67 个中立单位更新注释，7 个单位将升级技能顺延至 Ability5。 [玩法与平衡] 中立生物技能槽位调整（陈的祝圣/殉道机制预留）：67 个中立生物单位（基础形态与金/强化形态）的 Ability4 注释由 “// Ability 4” 改为 “//Note: This slot is used for chen&#39;s anoint/martyrdom abilities”，即该槽位专供陈的祝圣狂热者相关技能使用 7 个单位将升级技能顺延到 Ability5：npc_dota_neutral_alpha_wolf_gold、npc_dota_neutral_black_dragon、npc_dota_neutral_enraged_wildkin_gold、npc_dota_neutral_forest_troll_high_priest、npc_dota_neutral_gnoll_assassin_gold、npc_dota_neutral_mud_golem_gold、npc_dota_neutral_polar_furbolg_champion_gold；其中 5 个为 neutral_gold_upgrade_ability（Ability4 → Ability5），2 个为 neutral_upgrade（Ability4 → Ability5） [技能] 陈：祝圣狂热者（Anoint Zealot）：技能槽位预留印证陈的“祝圣狂热者”（Anoint Zealot）机制：将非英雄单位变为祝圣狂热者，阵亡后可再次复活；本次提交仅涉及中立生物槽位与注释调整，未改动具体技能数值</description>
+    </item>
     <item>
       <title>Dota 2 客户端更新 7043：仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。</title>
       <link>https://sunkaiiii.github.io/dota2-updates/patch/7043.html#7043-0d0e6045</link>

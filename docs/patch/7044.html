@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dota 2 客户端更新 #7044 · Dota 2 更新追踪</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="alternate" type="application/rss+xml" title="Dota 2 客户端更新追踪 RSS" href="../rss.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="../index.html">Dota 2 更新追踪</a>
+      <nav class="site-nav">
+        <a href="../index.html">时间线</a>
+        <a href="../rss.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<p class="back"><a href="../index.html">← 返回时间线</a></p>
+<header class="patch-header">
+  <h1>Dota 2 客户端更新 <span class="ver">#7044</span></h1>
+  <p class="sub">1 条更新记录 · 按时间倒序</p>
+</header>
+
+<section class="update importance-minor" id="7044-a6846078">
+  <div class="card-head">
+    <span class="badge badge-minor">一般</span>
+    <span class="update-id">7044-a6846078</span>
+  </div>
+  <h2>为陈（Chen）的「祝圣狂热者」机制预留中立生物 Ability4 技能槽：67 个中立单位更新注释，7 个单位将升级技能顺延至 Ability5。</h2>
+  <p class="meta">
+    <time datetime="2026-12-19T00:43:13Z" data-utc="2026-12-19T00:43:13Z">2026-12-19 00:43 UTC</time>
+    <span class="sep">·</span>提交
+<a href="https://github.com/SteamTracking/GameTracking-Dota2/commit/a6846078" rel="noopener"><code>a6846078</code></a>    <span class="sep">·</span>解析于 <time datetime="2026-12-21T00:28:00Z" data-utc="2026-12-21T00:28:00Z">2026-12-21 00:28 UTC</time>
+  </p>
+
+    <div class="section">
+      <h3>玩法与平衡</h3>
+      <div class="entry">
+        <div class="entry-title">
+          <strong>中立生物技能槽位调整（陈的祝圣/殉道机制预留）</strong>
+<code class="internal">npc_dota_creep_neutral</code>        </div>
+        <ul class="changes">
+          <li>
+<code class="field">npc_units.txt: Ability4</code>            <span class="change-text">67 个中立生物单位（基础形态与金/强化形态）的 Ability4 注释由 “// Ability 4” 改为 “//Note: This slot is used for chen&#39;s anoint/martyrdom abilities”，即该槽位专供陈的祝圣狂热者相关技能使用</span>
+          </li>
+          <li>
+<code class="field">npc_units.txt: Ability4 → Ability5</code>            <span class="change-text">7 个单位将升级技能顺延到 Ability5：npc_dota_neutral_alpha_wolf_gold、npc_dota_neutral_black_dragon、npc_dota_neutral_enraged_wildkin_gold、npc_dota_neutral_forest_troll_high_priest、npc_dota_neutral_gnoll_assassin_gold、npc_dota_neutral_mud_golem_gold、npc_dota_neutral_polar_furbolg_champion_gold；其中 5 个为 neutral_gold_upgrade_ability（Ability4 → Ability5），2 个为 neutral_upgrade（Ability4 → Ability5）</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="section">
+      <h3>技能</h3>
+      <div class="entry">
+        <div class="entry-title">
+          <strong>陈：祝圣狂热者（Anoint Zealot）</strong>
+<code class="internal">chen_anoint</code>        </div>
+        <ul class="changes">
+          <li>
+<code class="field">npc_units.txt / 英雄技能预留</code>            <span class="change-text">技能槽位预留印证陈的“祝圣狂热者”（Anoint Zealot）机制：将非英雄单位变为祝圣狂热者，阵亡后可再次复活；本次提交仅涉及中立生物槽位与注释调整，未改动具体技能数值</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  <details class="sources">
+    <summary>分析覆盖的文件（1）</summary>
+    <ul>
+<li><code>game/dota/pak01_dir/scripts/npc/npc_units.txt</code></li>    </ul>
+  </details>
+</section>
+  </main>
+  <footer class="wrap site-footer">
+    <p>数据来源：<a href="https://github.com/SteamTracking/GameTracking-Dota2" rel="noopener">SteamTracking/GameTracking-Dota2</a>
+      · 静态生成于 <time datetime="2026-12-21T00:09:19Z" data-utc="2026-12-21T00:09:19Z">2026-12-21 00:09 UTC</time></p>
+    <p class="muted">时间以 UTC 存储，页面加载后由浏览器脚本按您的系统时区显示并附时区标识（如 ACDT / UTC+8）；未启用脚本时显示 UTC。</p>
+  </footer>
+  <script>
+    (function () {
+      function tzLabel(d) {
+        try {
+          var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(d);
+          var tz = '';
+          for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'timeZoneName') { tz = parts[i].value; break; } }
+          if (tz.indexOf('GMT') === 0) return 'UTC' + tz.slice(3);
+          return tz || 'UTC';
+        } catch (e) { return 'UTC'; }
+      }
+      function fmt(el) {
+        var raw = el.getAttribute('datetime') || el.getAttribute('data-utc');
+        if (!raw) return;
+        var d = new Date(raw);
+        if (isNaN(d.getTime())) return;
+        try {
+          var opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+          var s = new Intl.DateTimeFormat(undefined, opts).format(d);
+          el.textContent = s + ' ' + tzLabel(d);
+          el.setAttribute('title', d.toISOString());
+        } catch (e) { /* keep UTC fallback text */ }
+      }
+      var nodes = document.querySelectorAll('time[data-utc]');
+      for (var i = 0; i < nodes.length; i++) fmt(nodes[i]);
+    })();
+  </script>
+</body>
+</html>

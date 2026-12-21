@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "version": "7044",
+  "updates": [
+    {
+      "update_id": "7044-a6846078",
+      "short_sha": "a6846078",
+      "commit_time_utc": "2026-12-19T00:43:13Z",
+      "processed_time_utc": "2026-12-21T00:28:00Z",
+      "importance": "minor",
+      "headline": "为陈（Chen）的「祝圣狂热者」机制预留中立生物 Ability4 技能槽：67 个中立单位更新注释，7 个单位将升级技能顺延至 Ability5。",
+      "commits": [
+        "a6846078"
+      ],
+      "sections": [
+        {
+          "category": "gameplay",
+          "entries": [
+            {
+              "title": "中立生物技能槽位调整（陈的祝圣/殉道机制预留）",
+              "internal_name": "npc_dota_creep_neutral",
+              "changes": [
+                {
+                  "field": "npc_units.txt: Ability4",
+                  "text": "67 个中立生物单位（基础形态与金/强化形态）的 Ability4 注释由 “// Ability 4” 改为 “//Note: This slot is used for chen's anoint/martyrdom abilities”，即该槽位专供陈的祝圣狂热者相关技能使用",
+                  "translated": true
+                },
+                {
+                  "field": "npc_units.txt: Ability4 → Ability5",
+                  "text": "7 个单位将升级技能顺延到 Ability5：npc_dota_neutral_alpha_wolf_gold、npc_dota_neutral_black_dragon、npc_dota_neutral_enraged_wildkin_gold、npc_dota_neutral_forest_troll_high_priest、npc_dota_neutral_gnoll_assassin_gold、npc_dota_neutral_mud_golem_gold、npc_dota_neutral_polar_furbolg_champion_gold；其中 5 个为 neutral_gold_upgrade_ability（Ability4 → Ability5），2 个为 neutral_upgrade（Ability4 → Ability5）",
+                  "translated": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "abilities",
+          "entries": [
+            {
+              "title": "陈：祝圣狂热者（Anoint Zealot）",
+              "internal_name": "chen_anoint",
+              "changes": [
+                {
+                  "field": "npc_units.txt / 英雄技能预留",
+                  "text": "技能槽位预留印证陈的“祝圣狂热者”（Anoint Zealot）机制：将非英雄单位变为祝圣狂热者，阵亡后可再次复活；本次提交仅涉及中立生物槽位与注释调整，未改动具体技能数值",
+                  "translated": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sources": {
+        "files": [
+          "game/dota/pak01_dir/scripts/npc/npc_units.txt"
+        ],
+        "truncated": false,
+        "map_reduce": false,
+        "engine_strings_excluded": [
+          "game/bin/win64/engine2_strings.txt",
+          "game/bin/win64/networksystem_strings.txt",
+          "game/dota/bin/win64/server_strings.txt"
+        ]
+      }
+    }
+  ]
+}
