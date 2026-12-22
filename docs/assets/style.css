@@ -118,6 +118,10 @@ h3::before { content: ""; width: 4px; height: 0.95em; border-radius: 2px; backgr
 .changes li::before { content: ""; position: absolute; left: 3px; top: 0.8em; width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
 .field { margin-right: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.8em; padding: 0 0.4em; }
 .tag { font-size: 0.72rem; border: 1px dashed var(--border); border-radius: 4px; padding: 0 5px; color: var(--muted); margin-left: 6px; white-space: nowrap; opacity: 0.85; }
+.chip-source { color: var(--accent); border-color: currentColor; opacity: 0.9; }
+.changes-fold { margin: 8px 0 2px; }
+.changes-fold > summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; padding: 3px 0; user-select: none; }
+.changes-fold[open] > summary { margin-bottom: 2px; }
 
 /* Numeric adjustments: old value struck through, colored arrow, vivid new value */
 .delta { display: inline-flex; align-items: baseline; gap: 0.28em; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 0 0.15em; }
