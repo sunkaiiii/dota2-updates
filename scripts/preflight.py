@@ -100,6 +100,19 @@ def main() -> int:
     else:
         add("glossary_cache", False, f"missing: {gp} (run sync_glossary.py)")
 
+    zc = cfg.get("zh_source") or {}
+    if zc.get("enabled", True):
+        try:
+            st = json.loads((SITE_ROOT / "data" / "state.json").read_text(encoding="utf-8"))
+            zptr = (st.get("zh_source") or {}).get("last_processed_sha")
+            add(
+                "zh_source_state",
+                bool(zptr),
+                f"repo={zc.get('repo', 'muk-as/DOTA2_CLIENT')} baseline={str(zptr)[:12]}",
+            )
+        except Exception as exc:  # noqa: BLE001
+            add("zh_source_state", False, f"state unreadable: {exc}")
+
     out = {"status": "OK" if ok_all else "FAILED", "checks": checks}
     print(json.dumps(out, ensure_ascii=False, indent=2))
     append_heartbeat(cfg, "preflight", started, out["status"])

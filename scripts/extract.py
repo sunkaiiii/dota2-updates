@@ -43,6 +43,7 @@ from common import (  # noqa: E402
     run_git,
     utc_now,
 )
+import zh_source  # noqa: E402
 
 PATCHES_DIR = SITE_ROOT / "data" / "patches"
 STATE_PATH = SITE_ROOT / "data" / "state.json"
@@ -278,6 +279,7 @@ def work_dirs(cfg: dict) -> dict:
         "chunks": work / "chunks",
         "payloads": work / "payloads",
         "trivial": work / "trivial",
+        "zh": work / "zh",
     }
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
@@ -286,7 +288,7 @@ def work_dirs(cfg: dict) -> dict:
 
 def clear_work_items(cfg: dict, dirs: dict) -> None:
     """Remove previous run's bundle/payload artifacts (keep nothing stale)."""
-    for key in ("bundles", "chunks", "payloads", "trivial"):
+    for key in ("bundles", "chunks", "payloads", "trivial", "zh"):
         base = dirs[key]
         if base.exists():
             for p in sorted(base.rglob("*"), reverse=True):
@@ -321,7 +323,7 @@ def existing_patches() -> dict[str, dict]:
             doc = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        out[p.stem] = {
+        out[p.name] = {
             "filename": p.name,
             "version": doc.get("version"),
             "update_ids": [u.get("update_id") for u in doc.get("updates", [])],
@@ -330,8 +332,16 @@ def existing_patches() -> dict[str, dict]:
     return out
 
 
-def next_filename(version: str, patches: dict[str, dict], latest_filename: str | None) -> tuple[str, str]:
-    """Return (filename, mode). Append if version matches current file; suffix on rollback."""
+def next_filename(
+    version: str,
+    patches: dict[str, dict],
+    latest_filename: str | None,
+    planned: dict[str, str] | None = None,
+) -> tuple[str, str]:
+    """Return (filename, mode). Append if version matches the latest file; suffix on rollback."""
+    planned = planned or {}
+    if version in planned:
+        return planned[version], "append"
     if latest_filename and latest_filename in patches and patches[latest_filename]["version"] == version:
         return latest_filename, "append"
     direct = f"{version}.json"
@@ -345,20 +355,23 @@ def next_filename(version: str, patches: dict[str, dict], latest_filename: str |
 
 
 def latest_patch_filename(patches: dict[str, dict], state: dict) -> str | None:
+    # Prefer the file with the newest update timestamp (a zh-source item may
+    # have created the newest version file before the primary source caught up).
+    best = None
+    best_t = ""
+    for filename, meta in patches.items():
+        for t in meta.get("times") or []:
+            if t and t > best_t:
+                best_t = t
+                best = filename
+    if best:
+        return best
     last_version = state.get("last_version")
     if last_version:
         fn = f"{last_version}.json"
         if fn in patches:
             return fn
-    # fallback: file with newest commit_time
-    best = None
-    best_t = ""
-    for stem, meta in patches.items():
-        for t in meta.get("times") or []:
-            if t and t > best_t:
-                best_t = t
-                best = stem + ".json"
-    return best
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -511,7 +524,7 @@ def make_trivial_payload(item: dict, files: list[dict], reason_files: list[str])
         "commit_time_utc": item["commit_time_utc"],
         "processed_time_utc": now,
         "importance": "trivial",
-        "headline": "仅构建清单或引擎诊断字符串变化，无玩法与本地化内容更新。",
+        "headline": "仅构建清单或引擎诊断字符串变化，英文源无玩法或本地化文本变更。",
         "commits": item["commits"],
         "sections": [],
         "sources": {
@@ -642,54 +655,34 @@ def main(argv: list[str]) -> int:
 
         # ---- 2. cheap upstream check -----------------------------------------
         remote_head = upstream_ls_remote(cfg, upstream_repo)
-        if remote_head == last_sha:
-            return finish(
-                0,
-                {
-                    "status": "PUSH_RETRY_OK" if pushed_this_run else "NO_UPDATES",
-                    "pushed": pushed_this_run,
-                    "last_processed_sha": last_sha,
-                    "upstream_head": remote_head,
-                    "items": [],
-                },
-            )
-
-        # ---- 3. fetch and validate range -------------------------------------
-        upstream_fetch(cfg, upstream_repo)
-        branch = cfg.get("upstream_branch", "master")
-        remote_ref = f"refs/remotes/{cfg.get('upstream_remote', 'origin')}/{branch}"
-        head_sha = run_git(["rev-parse", remote_ref], upstream_repo, cfg, check=True).stdout.strip()
-        if run_git(["cat-file", "-e", f"{last_sha}^{{commit}}"], upstream_repo, cfg).returncode != 0:
-            return finish(
-                2,
-                {
-                    "status": "STATE_ERROR",
-                    "error": f"last_processed_sha {last_sha} not present in shallow upstream clone",
-                },
-            )
-        anc = run_git(["merge-base", "--is-ancestor", last_sha, head_sha], upstream_repo, cfg)
-        if anc.returncode != 0:
-            return finish(
-                2,
-                {
-                    "status": "STATE_ERROR",
-                    "error": f"last_processed_sha {last_sha} is not an ancestor of {head_sha}",
-                },
-            )
-        rev = run_git(
-            ["rev-list", "--reverse", f"{last_sha}..{head_sha}"], upstream_repo, cfg, check=True
-        ).stdout.split()
-        if not rev:
-            return finish(
-                0,
-                {
-                    "status": "PUSH_RETRY_OK" if pushed_this_run else "NO_UPDATES",
-                    "pushed": pushed_this_run,
-                    "last_processed_sha": last_sha,
-                    "upstream_head": head_sha,
-                    "items": [],
-                },
-            )
+        head_sha = remote_head
+        rev: list[str] = []
+        if remote_head != last_sha:
+            # ---- 3. fetch and validate range ---------------------------------
+            upstream_fetch(cfg, upstream_repo)
+            branch = cfg.get("upstream_branch", "master")
+            remote_ref = f"refs/remotes/{cfg.get('upstream_remote', 'origin')}/{branch}"
+            head_sha = run_git(["rev-parse", remote_ref], upstream_repo, cfg, check=True).stdout.strip()
+            if run_git(["cat-file", "-e", f"{last_sha}^{{commit}}"], upstream_repo, cfg).returncode != 0:
+                return finish(
+                    2,
+                    {
+                        "status": "STATE_ERROR",
+                        "error": f"last_processed_sha {last_sha} not present in shallow upstream clone",
+                    },
+                )
+            anc = run_git(["merge-base", "--is-ancestor", last_sha, head_sha], upstream_repo, cfg)
+            if anc.returncode != 0:
+                return finish(
+                    2,
+                    {
+                        "status": "STATE_ERROR",
+                        "error": f"last_processed_sha {last_sha} is not an ancestor of {head_sha}",
+                    },
+                )
+            rev = run_git(
+                ["rev-list", "--reverse", f"{last_sha}..{head_sha}"], upstream_repo, cfg, check=True
+            ).stdout.split()
 
         # ---- 4. group consecutive commits by ClientVersion -------------------
         groups: list[dict] = []
@@ -724,6 +717,7 @@ def main(argv: list[str]) -> int:
         glossary = load_glossary(cfg)
         max_nontrivial = int(cfg.get("max_nontrivial_per_run", 3))
         items: list[dict] = []
+        planned: dict[str, str] = {}
         base = last_sha
         nontrivial_seen = 0
         deferred = 0
@@ -738,7 +732,8 @@ def main(argv: list[str]) -> int:
             if not trivial and nontrivial_seen >= max_nontrivial:
                 deferred = len(groups) - idx
                 break
-            filename, mode = next_filename(grp["version"], patches, latest_file)
+            filename, mode = next_filename(grp["version"], patches, latest_file, planned)
+            planned[grp["version"]] = filename
             update_id = f"{grp['version']}-{grp['last_short_sha']}"
             item = {
                 "index": len(items),
@@ -793,14 +788,158 @@ def main(argv: list[str]) -> int:
             base = grp["last_sha"]
         model_count = nontrivial_seen
 
-        # Persist the handful of metadata lists separately for convenience.
+        # ---- 6. official Simplified Chinese localization source --------------
+        # Deterministic (no model): diffs only *_schinese.txt files from the
+        # mirror repo and enqueues ready-to-accept payloads. Independent state
+        # pointer: state.zh_source.last_processed_sha.
+        zh_cfg = cfg.get("zh_source") or {}
+        zh_report: dict = {"enabled": bool(zh_cfg.get("enabled", True))}
+        zh_error = None
+        if zh_cfg.get("enabled", True):
+            zh_repo = zh_cfg.get("repo") or zh_source.DEFAULT_REPO
+            zh_branch = zh_cfg.get("branch") or zh_source.DEFAULT_BRANCH
+            zh_state = state.get("zh_source") or {}
+            zh_last = zh_state.get("last_processed_sha")
+            zh_report.update({"repo": zh_repo, "last_processed_sha": zh_last})
+            try:
+                if not zh_last:
+                    raise zh_source.ZhSourceError("state.zh_source.last_processed_sha is not set")
+                new_zh = zh_source.commits_since(zh_repo, zh_branch, zh_last)
+                zh_report["new_commits"] = len(new_zh)
+                max_zh = int(zh_cfg.get("max_commits_per_run", 3))
+                zh_used = new_zh[:max_zh]
+                zh_report["deferred"] = max(0, len(new_zh) - len(zh_used))
+                for zc in zh_used:
+                    zsha = zc["sha"]
+                    zshort = zsha[:8]
+                    collected = zh_source.collect_commit_changes(zh_repo, zsha)
+                    detail = collected["detail"]
+                    version = zh_source.version_at_commit(zh_repo, zsha, detail.get("message", ""))
+                    commit_time = fmt_utc(parse_utc(detail["date"]))
+                    payload_zh = zh_source.build_zh_payload(
+                        version,
+                        zsha,
+                        commit_time,
+                        fmt_utc(utc_now()),
+                        collected["pairs"],
+                        repo=zh_repo,
+                    )
+                    targets = collected["targets"]
+                    has_content = bool(payload_zh.get("sections"))
+                    stats = {
+                        "files_total": len(detail.get("files") or []),
+                        "files_schinese": len(targets),
+                        "files_whitelisted": len(targets),
+                        "additions": sum(t.get("additions", 0) for t in targets),
+                        "deletions": sum(t.get("deletions", 0) for t in targets),
+                    }
+                    if not has_content:
+                        # Commit has no schinese token changes (other languages /
+                        # binaries / formatting only): advance the zh pointer
+                        # without publishing a patch update.
+                        zitem = {
+                            "index": len(items),
+                            "source": "zh_localization",
+                            "source_repo": zh_repo,
+                            "version": version,
+                            "filename": None,
+                            "mode": "pointer",
+                            "update_id": None,
+                            "commits": [zshort],
+                            "commit_shas": [zsha],
+                            "commit_time_utc": commit_time,
+                            "last_sha": zsha,
+                            "last_short_sha": zshort,
+                            "importance_hint": "pointer-only",
+                            "model_required": False,
+                            "deterministic_kind": "zh_pointer",
+                            "pointer_only": True,
+                            "wl_files": [
+                                {"path": t["path"], "status": t.get("status") or "M"} for t in targets
+                            ],
+                            "noise_files": [],
+                            "stats": stats,
+                        }
+                        items.append(zitem)
+                        continue
+                    filename, mode = next_filename(version, patches, latest_file, planned)
+                    planned[version] = filename
+                    update_id = payload_zh["update_id"]
+                    zitem = {
+                        "index": len(items),
+                        "source": "zh_localization",
+                        "source_repo": zh_repo,
+                        "version": version,
+                        "filename": filename,
+                        "mode": mode,
+                        "update_id": update_id,
+                        "commits": [zshort],
+                        "commit_shas": [zsha],
+                        "commit_time_utc": commit_time,
+                        "last_sha": zsha,
+                        "last_short_sha": zshort,
+                        "importance_hint": payload_zh["importance"],
+                        "model_required": False,
+                        "deterministic_kind": "zh_localization",
+                        "wl_files": [
+                            {"path": t["path"], "status": t.get("status") or "M"} for t in targets
+                        ],
+                        "noise_files": [],
+                        "stats": stats,
+                    }
+                    if mode == "append":
+                        existing = patches.get(filename, {})
+                        zitem["existing_update_ids"] = existing.get("update_ids") or []
+                        if update_id in zitem["existing_update_ids"]:
+                            zitem["already_present"] = True
+                    ppath = dirs["zh"] / f"{version}-{zshort}.json"
+                    atomic_write_json(ppath, payload_zh)
+                    zitem["payload_path"] = str(ppath)
+                    items.append(zitem)
+                    if version not in versions_out:
+                        versions_out.append(version)
+                zh_report.update(
+                    {
+                        "status": "OK",
+                        "items": len(zh_used),
+                        "pointer_only": sum(1 for it in items if it.get("pointer_only")),
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001
+                zh_error = f"{type(exc).__name__}: {exc}"
+                zh_report.update({"status": "ERROR", "error": zh_error})
+
+        # ---- 7. persist queue -------------------------------------------------
+        generated_at = fmt_utc(utc_now())
+        if not items:
+            if zh_error and not rev:
+                payload = {
+                    "status": "ERROR",
+                    "error": f"zh source failed: {zh_error}",
+                    "zh_source": zh_report,
+                    "last_processed_sha": last_sha,
+                    "upstream_head": head_sha,
+                    "items": [],
+                }
+                return finish(2, payload)
+            payload = {
+                "status": "PUSH_RETRY_OK" if pushed_this_run else "NO_UPDATES",
+                "pushed": pushed_this_run,
+                "last_processed_sha": last_sha,
+                "upstream_head": head_sha,
+                "items": [],
+                "zh_source": zh_report,
+            }
+            return finish(0, payload)
+
         payload = {
             "status": "OK",
-            "generated_at_utc": fmt_utc(utc_now()),
+            "generated_at_utc": generated_at,
             "pushed": pushed_this_run,
             "last_processed_sha": last_sha,
             "upstream_head": head_sha,
             "new_commits": len(rev),
+            "zh_source": zh_report,
             "items": items,
             "deferred": {
                 "groups": deferred,
@@ -813,6 +952,7 @@ def main(argv: list[str]) -> int:
                 "queue": str(dirs["work"] / "queue.json"),
                 "payloads": str(dirs["payloads"]),
                 "trivial": str(dirs["trivial"]),
+                "zh": str(dirs["zh"]),
                 "bundles": str(dirs["bundles"]),
             },
         }

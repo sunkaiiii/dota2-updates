@@ -1,4 +1,15 @@
 {% extends "base.html.j2" %}
+{% macro change_list(changes) %}
+<ul class="changes">
+  {% for ch in changes %}
+  <li>
+    {% if ch.field %}<code class="field">{{ ch.field }}</code>{% endif %}
+    <span class="change-text">{{ ch.text|rich }}</span>
+    {% if not ch.translated %}<span class="tag tag-untranslated" title="该字段或术语暂无国服译名，此处保留英文原文">暂无国服译名</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
 {% block title %}Dota 2 客户端更新 #{{ version }} · Dota 2 更新追踪{% endblock %}
 {% block content %}
 <p class="back"><a href="../index.html">← 返回时间线</a></p>
@@ -15,17 +26,20 @@
 </header>
 
 {% for u in updates %}
+{% set src_repo = u.source or 'SteamTracking/GameTracking-Dota2' %}
 <section class="update importance-{{ u.importance }}" id="{{ u.update_id }}">
   <div class="card-head">
     <span class="badge badge-{{ u.importance }}">{{ u.importance|importance_label }}</span>
     <span class="update-id">{{ u.update_id }}</span>
+    {% if u.source %}<span class="chip chip-source">官方简中翻译来源</span>{% endif %}
   </div>
   <h2>{{ u.headline|rich }}</h2>
   <p class="meta">
     <time datetime="{{ u.commit_time_utc }}" data-utc="{{ u.commit_time_utc }}">{{ u.commit_time_utc|utc_text }}</time>
     <span class="sep">·</span>提交
-    {% for c in u.commits %}<a href="https://github.com/SteamTracking/GameTracking-Dota2/commit/{{ c }}" rel="noopener"><code>{{ c }}</code></a>{% if not loop.last %} {% endif %}{% endfor %}
+    {% for c in u.commits %}<a href="https://github.com/{{ src_repo }}/commit/{{ c }}" rel="noopener"><code>{{ c }}</code></a>{% if not loop.last %} {% endif %}{% endfor %}
     <span class="sep">·</span>解析于 <time datetime="{{ u.processed_time_utc }}" data-utc="{{ u.processed_time_utc }}">{{ u.processed_time_utc|utc_text }}</time>
+    {% if u.source %}<span class="sep">·</span><a href="https://github.com/{{ u.source }}" rel="noopener">{{ u.source }}</a>{% endif %}
   </p>
 
   {% if u.sections %}
@@ -40,15 +54,14 @@
           <strong>{{ entry.title }}</strong>
           {% if entry.internal_name %}<code class="internal">{{ entry.internal_name }}</code>{% endif %}
         </div>
-        <ul class="changes">
-          {% for ch in entry.changes %}
-          <li>
-            {% if ch.field %}<code class="field">{{ ch.field }}</code>{% endif %}
-            <span class="change-text">{{ ch.text|rich }}</span>
-            {% if not ch.translated %}<span class="tag tag-untranslated" title="该字段或术语暂无国服译名，此处保留英文原文">暂无国服译名</span>{% endif %}
-          </li>
-          {% endfor %}
-        </ul>
+        {% if sec.category == 'zh_localization' and entry.changes|length > 12 %}
+        <details class="changes-fold">
+          <summary>展开全部 {{ entry.changes|length }} 条官方简中文本</summary>
+          {{ change_list(entry.changes) }}
+        </details>
+        {% else %}
+        {{ change_list(entry.changes) }}
+        {% endif %}
       </div>
       {% endfor %}
     </div>

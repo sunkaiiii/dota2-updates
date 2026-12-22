@@ -58,10 +58,11 @@ QUEUE_PATH = resolve_path(load_config()["work_dir"]) / "queue.json"
 REPORTS_DIR = resolve_path(load_config()["logs_dir"])
 
 ALLOWED_IMPORTANCE = {"major", "minor", "trivial"}
-ALLOWED_CATEGORIES = {"heroes", "items", "abilities", "gameplay", "ui", "localization", "other"}
+ALLOWED_CATEGORIES = {"heroes", "items", "abilities", "gameplay", "ui", "localization", "zh_localization", "other"}
 HEX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 ID_RE = re.compile(r"^[0-9A-Za-z._-]+$")
 VERSION_RE = re.compile(r"^\d+[0-9A-Za-z._-]*$")
+SOURCE_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 IMPORTANCE_LABELS = {"major": "重要", "minor": "一般", "trivial": "trivial · 仅清单"}
 CATEGORY_LABELS = {
@@ -71,6 +72,7 @@ CATEGORY_LABELS = {
     "gameplay": "玩法与平衡",
     "ui": "界面",
     "localization": "本地化文本",
+    "zh_localization": "官方简中翻译",
     "other": "其他",
 }
 
@@ -123,6 +125,9 @@ def validate_subupdate(u: object, where: str = "update") -> None:
     imp = _need_str(u, "importance", where)
     if imp not in ALLOWED_IMPORTANCE:
         raise ValidationError(f"{where}.importance: must be one of {sorted(ALLOWED_IMPORTANCE)}")
+    if "source" in u and u["source"] is not None:
+        if not isinstance(u["source"], str) or not SOURCE_RE.match(u["source"]):
+            raise ValidationError(f"{where}.source: must match owner/repo")
     _need_str(u, "headline", where, max_len=240)
     commits = u.get("commits")
     if not isinstance(commits, list) or not commits:
@@ -522,6 +527,13 @@ def _load_queue() -> dict:
     return json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
 
 
+def _state_pointer_for(item: dict, state: dict) -> str | None:
+    """Queue items from the zh localization source track their own state pointer."""
+    if item.get("source") == "zh_localization":
+        return (state.get("zh_source") or {}).get("last_processed_sha")
+    return state.get("last_processed_sha")
+
+
 def accept_item(cfg: dict, index: int) -> dict:
     queue = _load_queue()
     items = queue.get("items") or []
@@ -533,14 +545,64 @@ def accept_item(cfg: dict, index: int) -> dict:
     state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
 
     # Idempotent shortcut: pointer already advanced past this item.
-    if state.get("last_processed_sha") == item.get("last_sha"):
+    if _state_pointer_for(item, state) == item.get("last_sha"):
         ok, n, msg = push_only(cfg)
         return {
             "status": "ALREADY_ACCEPTED",
             "version": item["version"],
             "filename": filename,
+            "source": item.get("source"),
             "pushed": n > 0,
             "push_message": msg,
+        }
+
+    # Pointer-only zh-source item (no schinese token changes): advance the
+    # zh pointer with a state-only commit, without touching the site content.
+    if item.get("pointer_only"):
+        now_iso = utc_now_iso()
+        old_state_text = STATE_PATH.read_text(encoding="utf-8") if STATE_PATH.exists() else None
+        new_state = dict(state)
+        zh_state = dict(new_state.get("zh_source") or {})
+        zh_state.setdefault("repo", item.get("source_repo") or "muk-as/DOTA2_CLIENT")
+        zh_state["last_processed_sha"] = item["last_sha"]
+        zh_state["updated_at_utc"] = now_iso
+        new_state["zh_source"] = zh_state
+        new_state["updated_at_utc"] = now_iso
+        atomic_write_json(STATE_PATH, new_state)
+        run_git(["add", "--", "data/state.json"], SITE_ROOT, cfg, check=True)
+        status = run_git(["status", "--porcelain", "--", "data/state.json"], SITE_ROOT, cfg).stdout.strip()
+        commit_sha = None
+        if status:
+            try:
+                run_git(
+                    ["commit", "-m", f"chore: advance zh localization pointer to {item['last_short_sha']}"],
+                    SITE_ROOT,
+                    cfg,
+                    check=True,
+                )
+            except Exception:
+                if old_state_text is not None:
+                    atomic_write_text(STATE_PATH, old_state_text)
+                raise
+            commit_sha = run_git(["rev-parse", "HEAD"], SITE_ROOT, cfg, check=True).stdout.strip()
+        unpushed = unpushed_count(cfg)
+        pushed = False
+        if unpushed > 0:
+            pull_rebase_and_push(cfg)
+            pushed = True
+        return {
+            "status": "ACCEPTED",
+            "pointer_only": True,
+            "version": item["version"],
+            "filename": None,
+            "mode": "pointer",
+            "source": item.get("source"),
+            "update_id": None,
+            "importance": None,
+            "commit_sha": commit_sha,
+            "pushed": pushed,
+            "docs_files": 0,
+            "state_last_processed_sha": item["last_sha"],
         }
 
     payload_path = Path(item["payload_path"])
@@ -600,9 +662,16 @@ def accept_item(cfg: dict, index: int) -> dict:
     atomic_write_json(patch_file, new_doc)
     write_docs(doc_files, cfg)
     new_state = dict(state)
-    new_state["last_processed_sha"] = item["last_sha"]
-    new_state["last_version"] = item["version"]
     new_state["updated_at_utc"] = now_iso
+    if item.get("source") == "zh_localization":
+        zh_state = dict(new_state.get("zh_source") or {})
+        zh_state.setdefault("repo", item.get("source_repo") or "muk-as/DOTA2_CLIENT")
+        zh_state["last_processed_sha"] = item["last_sha"]
+        zh_state["updated_at_utc"] = now_iso
+        new_state["zh_source"] = zh_state
+    else:
+        new_state["last_processed_sha"] = item["last_sha"]
+        new_state["last_version"] = item["version"]
     atomic_write_json(STATE_PATH, new_state)
 
     # Commit & push.
@@ -611,7 +680,8 @@ def accept_item(cfg: dict, index: int) -> dict:
     commit_sha = None
     if status:
         kind = "append" if item.get("mode") == "append" else "add"
-        msg = f"update: v{item['version']} {item['last_short_sha']} ({kind}, {item['importance_hint']})"
+        hint = "official-zh-localization" if item.get("source") == "zh_localization" else item["importance_hint"]
+        msg = f"update: v{item['version']} {item['last_short_sha']} ({kind}, {hint})"
         try:
             run_git(["commit", "-m", msg], SITE_ROOT, cfg, check=True)
         except Exception:
@@ -630,6 +700,7 @@ def accept_item(cfg: dict, index: int) -> dict:
         "version": item["version"],
         "filename": filename,
         "mode": item.get("mode"),
+        "source": item.get("source"),
         "update_id": payload["update_id"],
         "importance": payload["importance"],
         "commit_sha": commit_sha,

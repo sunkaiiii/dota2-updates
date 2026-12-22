@@ -9,6 +9,12 @@
   "glossary_report_path": "../cache/glossary_report.json",
   "texture_alias_path": "../cache/texture_alias.json",
   "icon_cdn_base": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react",
+  "zh_source": {
+    "enabled": true,
+    "repo": "muk-as/DOTA2_CLIENT",
+    "branch": "master",
+    "max_commits_per_run": 3
+  },
   "work_dir": "../cache/work",
   "logs_dir": "../logs",
   "dota2_client_dir": "~/Library/Application Support/Steam/steamapps/common/dota 2 beta",

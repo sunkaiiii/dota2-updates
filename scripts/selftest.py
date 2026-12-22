@@ -20,6 +20,7 @@ import vdf_text  # noqa: E402
 import sync_glossary as sg  # noqa: E402
 import build_publish as bp  # noqa: E402
 import icons  # noqa: E402
+import zh_source as zs  # noqa: E402
 
 
 def main() -> int:
@@ -96,6 +97,58 @@ def main() -> int:
         icons.resolve_icon("abilities", "../evil", aliases),
     ]
     check("icon_skips_non_icons", all(x is None for x in skipped), str(skipped))
+
+    # Official Simplified Chinese localization source (pure parsing/diff/payload)
+    check(
+        "zh_path_filter",
+        zs.is_schinese_loc_path("game/dota/pak01_dir/resource/localization/dark_carnival_game_mode_schinese.txt")
+        and zs.is_schinese_loc_path("game/dota_addons/dark_carnival/resource/addon_schinese.txt")
+        and not zs.is_schinese_loc_path("game/dota_addons/dark_carnival/resource/addon_tchinese.txt")
+        and not zs.is_schinese_loc_path("game/dota/pak01_dir/resource/localization/abilities_english.txt"),
+    )
+    check("zh_file_label", zs.file_label("game/dota_addons/dark_carnival/resource/addon_schinese.txt") == "暗黑嘉年华附加内容", zs.file_label("game/dota_addons/dark_carnival/resource/addon_schinese.txt"))
+    zh_old = (
+        '"DarkCarnival_RecentChanges_Notes_2_Header" "2026年12月18日"\n'
+        '"DarkCarnival_RecentChanges_Notes_2_1" "旧说明"\n'
+        '"DOTA_Tooltip_Ability_demo_spell_amp_per_round" "%每个关卡技能增强："\n'
+        '"DOTA_Tooltip_Removed" "旧词"\n'
+    )
+    zh_new = (
+        '"DarkCarnival_RecentChanges_Notes_2_Header" "2026年12月18日"\n'
+        '"DarkCarnival_RecentChanges_Notes_2_1" "修复了<font color=\'#fff\'>护盾</font>的问题<br>详情"\n'
+        '"DarkCarnival_RecentChanges_Notes_2_2" "新增第二条说明"\n'
+        '"DOTA_Tooltip_Ability_demo_spell_amp_per_round" "%每关技能增强："\n'
+        '"DOTA_Tooltip_Ability_demo_new_label" "新标签"\n'
+    )
+    zh_payload = zs.build_zh_payload(
+        "7046", "3ced221b95a7b6f71429328a80900bc7a54fe0fb", "2026-12-22T03:26:04Z",
+        "2026-12-22T05:20:00Z",
+        [{"path": "game/dota/pak01_dir/resource/localization/dark_carnival_game_mode_schinese.txt", "old": zh_old, "new": zh_new}],
+    )
+    bp.validate_subupdate(zh_payload, "zh_payload")
+    zsec = zh_payload["sections"][0]
+    zentries = {e["title"]: e for e in zsec["entries"]}
+    zseries = zentries.get("暗黑嘉年华模式 · 更新说明（2026年12月18日）")
+    zsingle = zentries.get("暗黑嘉年华模式 · 译名新增与修订")
+    check("zh_category_and_source", zsec["category"] == "zh_localization" and zh_payload["source"] == zs.DEFAULT_REPO and zh_payload["importance"] == "minor")
+    check(
+        "zh_series_grouping",
+        bool(zseries) and [c["text"] for c in zseries["changes"]] == ["旧说明 → 修复了护盾的问题 详情", "新增第二条说明"],
+        str(zseries and zseries["changes"]),
+    )
+    check(
+        "zh_singles_diff",
+        bool(zsingle) and [(c["field"], c["text"]) for c in zsingle["changes"]]
+        == [("新增", "新标签"), ("修订", "%每个关卡技能增强： → %每关技能增强："), ("移除", "旧词（已移除）")],
+        str(zsingle and zsingle["changes"]),
+    )
+    check("zh_headline_counts", zh_payload["headline"].startswith("官方简体中文翻译更新：新增 2 条、修订 2 条、移除 1 条"), zh_payload["headline"])
+    zh_noop = zs.build_zh_payload(
+        "7046", "3ced221b95a7b6f71429328a80900bc7a54fe0fb", "2026-12-22T03:26:04Z", "2026-12-22T05:20:00Z",
+        [{"path": "game/dota/pak01_dir/resource/localization/tips_schinese.txt", "old": '"a" "b"\n', "new": '// note\n"a" "b"\n'}],
+    )
+    bp.validate_subupdate(zh_noop, "zh_noop")
+    check("zh_noop_trivial", zh_noop["importance"] == "trivial" and zh_noop["sections"] == [])
 
     ok = all(r["ok"] for r in results)
     print(json.dumps({"status": "OK" if ok else "FAILED", "elapsed_ms": int((time.time()-started)*1000), "checks": len(results), "results": results}, ensure_ascii=False, indent=2))
