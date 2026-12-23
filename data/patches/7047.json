@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "version": "7047",
+  "updates": [
+    {
+      "update_id": "7047-cc10a90f",
+      "short_sha": "cc10a90f",
+      "commit_time_utc": "2026-12-22T21:27:16Z",
+      "processed_time_utc": "2026-12-23T04:30:48Z",
+      "importance": "trivial",
+      "headline": "仅构建清单或引擎诊断字符串变化，英文源无玩法或本地化文本变更。",
+      "commits": [
+        "cc10a90f"
+      ],
+      "sections": [],
+      "sources": {
+        "files": [
+          "game/dota/steam.inf",
+          "manifests/manifest_373301.txt",
+          "manifests/manifest_373303.txt",
+          "manifests/manifest_373304.txt",
+          "manifests/manifest_373306.txt",
+          "manifests/manifest_381450.txt"
+        ],
+        "truncated": false,
+        "map_reduce": false,
+        "deterministic": true,
+        "note": "所有变更均位于白名单之外（manifests/清单/引擎诊断字符串等）",
+        "noise_files": [
+          "game/dota/steam.inf",
+          "manifests/manifest_373301.txt",
+          "manifests/manifest_373303.txt",
+          "manifests/manifest_373304.txt",
+          "manifests/manifest_373306.txt",
+          "manifests/manifest_381450.txt"
+        ]
+      }
+    }
+  ]
+}

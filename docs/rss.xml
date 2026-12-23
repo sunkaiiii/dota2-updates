@@ -6,8 +6,16 @@
     <atom:link href="https://sunkaiiii.github.io/dota2-updates/rss.xml" rel="self" type="application/rss+xml"/>
     <description>追踪 SteamTracking/GameTracking-Dota2 的客户端版本更新，按 ClientVersion 整理的静态 RSS 2.0 订阅源。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Tue, 22 Dec 2026 04:44:37 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 04:30:57 +0000</lastBuildDate>
     <generator>dota2-updates site builder</generator>
+    <item>
+      <title>Dota 2 客户端更新 7047：仅构建清单或引擎诊断字符串变化，英文源无玩法或本地化文本变更。</title>
+      <link>https://sunkaiiii.github.io/dota2-updates/patch/7047.html#7047-cc10a90f</link>
+      <guid isPermaLink="false">dota2-updates:patch:7047-cc10a90f</guid>
+      <pubDate>Tue, 22 Dec 2026 21:27:16 +0000</pubDate>
+      <category>trivial · 仅清单 / 7047</category>
+      <description>仅构建清单或引擎诊断字符串变化，英文源无玩法或本地化文本变更。</description>
+    </item>
     <item>
       <title>Dota 2 客户端更新 7046：官方简体中文翻译更新：新增 282 条、修订 27 条、移除 1 条（暗黑嘉年华模式、暗黑嘉年华附加内容）。</title>
       <link>https://sunkaiiii.github.io/dota2-updates/patch/7046.html#7046-3ced221b</link>
