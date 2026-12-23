@@ -150,6 +150,54 @@ def main() -> int:
     bp.validate_subupdate(zh_noop, "zh_noop")
     check("zh_noop_trivial", zh_noop["importance"] == "trivial" and zh_noop["sections"] == [])
 
+    # Regression: pointer_only zh items carry filename=None; accept must take
+    # the pointer branch instead of failing on Path(None) as a payload item.
+    import tempfile
+    from types import SimpleNamespace
+    with tempfile.TemporaryDirectory() as td:
+        tdir = Path(td)
+        qpath = tdir / "queue.json"
+        spath = tdir / "state.json"
+        qpath.write_text(json.dumps({
+            "items": [{
+                "index": 0, "source": "zh_localization", "source_repo": zs.DEFAULT_REPO,
+                "version": "7049", "filename": None, "mode": "pointer",
+                "update_id": None, "last_sha": "1872be085c440a4a4b54695e1c0dd9fa38b7c184",
+                "last_short_sha": "1872be08", "pointer_only": True, "model_required": False,
+            }]
+        }), encoding="utf-8")
+        spath.write_text(json.dumps({"zh_source": {"last_processed_sha": "old"}}), encoding="utf-8")
+        orig = (bp.QUEUE_PATH, bp.STATE_PATH, bp.run_git, bp.unpushed_count, bp.atomic_write_json)
+        calls = []
+        try:
+            bp.QUEUE_PATH = qpath
+            bp.STATE_PATH = spath
+
+            def fake_run_git(args, *a, **k):
+                calls.append(args)
+                if args[:1] == ["status"]:
+                    return SimpleNamespace(stdout=" M data/state.json\n", stderr="", returncode=0)
+                if args[:1] == ["rev-parse"]:
+                    return SimpleNamespace(stdout="abc123\n", stderr="", returncode=0)
+                return SimpleNamespace(stdout="", stderr="", returncode=0)
+
+            bp.run_git = fake_run_git
+            bp.unpushed_count = lambda cfg: 0
+            bp.atomic_write_json = lambda path, obj: Path(path).write_text(json.dumps(obj), encoding="utf-8")
+            res = bp.accept_item(cfg, 0)
+            st = json.loads(spath.read_text(encoding="utf-8"))
+        finally:
+            bp.QUEUE_PATH, bp.STATE_PATH, bp.run_git, bp.unpushed_count, bp.atomic_write_json = orig
+    check(
+        "pointer_only_accept_no_filename",
+        res.get("status") == "ACCEPTED"
+        and res.get("pointer_only") is True
+        and res.get("filename") is None
+        and st["zh_source"]["last_processed_sha"] == "1872be085c440a4a4b54695e1c0dd9fa38b7c184"
+        and ["commit", "-m", "chore: advance zh localization pointer to 1872be08"] in calls,
+        str(res),
+    )
+
     ok = all(r["ok"] for r in results)
     print(json.dumps({"status": "OK" if ok else "FAILED", "elapsed_ms": int((time.time()-started)*1000), "checks": len(results), "results": results}, ensure_ascii=False, indent=2))
     return 0 if ok else 1

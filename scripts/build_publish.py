@@ -540,8 +540,7 @@ def accept_item(cfg: dict, index: int) -> dict:
     if index < 0 or index >= len(items):
         raise ValidationError(f"queue item index {index} out of range (0..{len(items)-1})")
     item = items[index]
-    filename = item["filename"]
-    slug = Path(filename).stem
+    filename = item.get("filename")
     state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
 
     # Idempotent shortcut: pointer already advanced past this item.
@@ -605,6 +604,10 @@ def accept_item(cfg: dict, index: int) -> dict:
             "state_last_processed_sha": item["last_sha"],
         }
 
+    # Payload-bearing items must name their target patch file.
+    if not filename:
+        raise ValidationError(f"queue item {index} is missing filename")
+    slug = Path(filename).stem
     payload_path = Path(item["payload_path"])
     if item.get("model_required"):
         model_payload = resolve_path(cfg["work_dir"]) / "payloads" / filename
