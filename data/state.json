@@ -1,10 +1,10 @@
 {
   "last_processed_sha": "1151a0e9a7b96a5939ef259e7c0b99f480939556",
   "last_version": "7049",
-  "updated_at_utc": "2026-12-23T04:31:14Z",
+  "updated_at_utc": "2026-12-23T04:47:43Z",
   "zh_source": {
     "repo": "muk-as/DOTA2_CLIENT",
-    "last_processed_sha": "3ced221b95a7b6f71429328a80900bc7a54fe0fb",
-    "updated_at_utc": "2026-12-22T04:44:37Z"
+    "last_processed_sha": "b6617833a1db52052becc2366c541789a9887cc0",
+    "updated_at_utc": "2026-12-23T04:47:43Z"
   }
 }
